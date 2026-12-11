@@ -11,7 +11,7 @@
   <div class="modal-dialog modal-fullscreen-xl-down" style="max-width: min(96vw, 1500px)">
     <div class="modal-content">
 @endif
-  @include('nfdocuments::parts.assets')
+  @include('nfdocuments::layouts.parts.assets')
   @php $tpl = $this->chosen; @endphp
 
       <div class="modal-header py-2">
@@ -154,7 +154,7 @@
 
             <div class="{{ $tpl->engine === 'html' ? 'col-lg-7' : 'col-lg-5' }}">
               @if ($tpl->engine === 'html')
-                @include('nfdocuments::parts.preview', ['html' => $this->previewHtml, 'height' => '74vh'])
+                @include('nfdocuments::layouts.parts.preview', ['html' => $this->previewHtml, 'height' => '74vh'])
               @else
                 <div class="alert alert-light border small">
                   <i class="bi bi-file-earmark-word"></i> Word-Vorlage: Vorschau über <strong>PDF-Vorschau</strong>.

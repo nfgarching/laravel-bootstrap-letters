@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Nfgarching\Core\Modals\ModalRegistry;
 use Nfgarching\Core\Navigation\NavbarNavigation;
+use Nfgarching\Core\Navigation\SidebarNavigation;
 use Nfgarching\Documents\Console\CheckCommand;
 use Nfgarching\Documents\Console\InstallCommand;
 use Nfgarching\Documents\Livewire\DocumentComposer;
@@ -43,8 +44,10 @@ class DocumentsServiceProvider extends ServiceProvider
 
         // Navbar-Eintrag und Modal nur, wenn das core-Package die Registries bereitstellt
         if (class_exists(NavbarNavigation::class)) {
-            $this->app->make(NavbarNavigation::class)->item('nfdocuments::parts.navbar', order: 71);
-            $this->app->make(ModalRegistry::class)->modal('nfdocuments::parts.modals', order: 84);
+            $this->app->make(ModalRegistry::class)->modal('nfdocuments::layouts.parts.modals', order: 84);
+            // $this->app->make(NavbarNavigation::class)->item('nfdocuments::layouts.parts.navbar', order: 71);
+            $this->app->make(SidebarNavigation::class)->section(
+                'nfdocuments::layouts.parts.sidebar', order: 71);
         }
 
         if ($this->app->runningInConsole()) {

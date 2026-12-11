@@ -1,5 +1,5 @@
 <div class="container-fluid py-3">
-  @include('nfdocuments::parts.assets')
+  @include('nfdocuments::layouts.parts.assets')
   @php $font = (config('nfdocuments.fonts')[$page['font'] ?? ''] ?? 'Arial, sans-serif'); @endphp
 
   {{-- Kopfzeile --}}
@@ -42,7 +42,7 @@
         </li>
       </ul>
 
-      <div x-show="ph" x-cloak class="mb-3">@include('nfdocuments::parts.placeholders')</div>
+      <div x-show="ph" x-cloak class="mb-3">@include('nfdocuments::layouts.parts.placeholders')</div>
 
       {{-- Briefkopf --}}
       <div x-show="tab === 'kopf'">
@@ -157,7 +157,7 @@
       {{-- Felder --}}
       <div x-show="tab === 'felder'" x-cloak>
         <p class="small text-body-secondary">Diese Felder fragt der Briefbogen bei jedem Dokument ab (zusätzlich zu den Feldern der Vorlage). <code>anschrift</code> füllt das Anschriftfeld.</p>
-        @include('nfdocuments::parts.fields')
+        @include('nfdocuments::layouts.parts.fields')
       </div>
 
       {{-- CSS --}}
@@ -174,7 +174,7 @@
 
     {{-- Vorschau --}}
     <div class="col-xl-6">
-      @include('nfdocuments::parts.preview', ['html' => $this->previewHtml])
+      @include('nfdocuments::layouts.parts.preview', ['html' => $this->previewHtml])
       <div class="form-text">Vorschau mit Beispieltext. Der PDF-Probedruck läuft über Gotenberg und entspricht dem späteren Dokument.</div>
     </div>
   </div>

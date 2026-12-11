@@ -1,5 +1,5 @@
 <div class="container-fluid py-3">
-  @include('nfdocuments::parts.assets')
+  @include('nfdocuments::layouts.parts.assets')
 
   {{-- Kopfzeile --}}
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -76,7 +76,7 @@
             </div>
             <div class="col-lg-4">
               <div class="small fw-semibold mb-1">Platzhalter</div>
-              @include('nfdocuments::parts.placeholders')
+              @include('nfdocuments::layouts.parts.placeholders')
             </div>
           </div>
         </div>
@@ -116,7 +116,7 @@
                 <div class="small text-body-secondary">Noch keine Datei bzw. keine Platzhalter gefunden.</div>
               @endforelse
               <div class="small fw-semibold mt-3 mb-1">Verfügbar</div>
-              @include('nfdocuments::parts.placeholders')
+              @include('nfdocuments::layouts.parts.placeholders')
             </div>
           </div>
         </div>
@@ -129,7 +129,7 @@
           @if ($engine === 'html') Felder des Briefbogens (z. B. Anschrift, Datum) kommen automatisch dazu. @endif
           Ein Feld mit dem Schlüssel einer Datenquelle (z. B. <code>mandant.name</code>) wird mit deren Wert vorbelegt und bleibt änderbar.
         </p>
-        @include('nfdocuments::parts.fields')
+        @include('nfdocuments::layouts.parts.fields')
       </div>
 
       {{-- Beschreibung --}}
@@ -143,7 +143,7 @@
 
     <div class="{{ $engine === 'html' ? 'col-xl-6' : 'col-xl-4' }}">
       @if ($engine === 'html')
-        @include('nfdocuments::parts.preview', ['html' => $this->previewHtml])
+        @include('nfdocuments::layouts.parts.preview', ['html' => $this->previewHtml])
         <div class="form-text">Vorschau mit Beispielwerten; gelb markiert sind Platzhalter ohne Wert.</div>
       @else
         <div class="alert alert-light border small">
