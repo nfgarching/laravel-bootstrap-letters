@@ -1,11 +1,11 @@
 <?php
 
-namespace Nfgarching\Documents\Rendering;
+namespace Nfgarching\Lettergenerator\Rendering;
 
 use Illuminate\Support\Arr;
 
 /**
- * Werte für die Platzhalter eines Dokuments.
+ * Werte für die Platzhalter eines Briefs.
  *
  * display: Schlüssel (mit Punkten) => formatierter Text, z. B. 'betrag' => '1.234,50 €'
  * raw:     Rohwerte, z. B. 'betrag' => 1234.5 (für Ein-/Ausblenden von Abschnitten)

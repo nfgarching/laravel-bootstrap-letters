@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Documents\Pdf;
+namespace Nfgarching\Lettergenerator\Pdf;
 
 use Gotenberg\Gotenberg as Api;
 use Gotenberg\Modules\ChromiumPdf;
@@ -26,10 +26,10 @@ class Gotenberg
     public static function fromConfig(): self
     {
         return new self(
-            rtrim((string) config('nfdocuments.gotenberg.url'), '/'),
-            (int) config('nfdocuments.gotenberg.timeout', 60),
-            config('nfdocuments.gotenberg.pdfa') ?: null,
-            (bool) config('nfdocuments.gotenberg.pdfua', false),
+            rtrim((string) config('nfletter.gotenberg.url'), '/'),
+            (int) config('nfletter.gotenberg.timeout', 60),
+            config('nfletter.gotenberg.pdfa') ?: null,
+            (bool) config('nfletter.gotenberg.pdfua', false),
         );
     }
 
@@ -42,7 +42,7 @@ class Gotenberg
             ->preferCssPageSize()
             ->printBackground()
             ->emulatePrintMediaType()
-            ->waitForExpression('window.nfdocReady === true')
+            ->waitForExpression('window.nfletterReady === true')
             ->failOnConsoleExceptions()
             ->assets(Stream::path(self::pagedJs(), 'paged.polyfill.min.js'));
 
@@ -56,7 +56,7 @@ class Gotenberg
     {
         $req = $this->archive(Api::libreOffice($this->url), $metadata);
 
-        return $this->send($req->convert(Stream::path($path, 'dokument.docx')));
+        return $this->send($req->convert(Stream::path($path, 'brief.docx')));
     }
 
     /** Erreichbarkeit: GET /health */

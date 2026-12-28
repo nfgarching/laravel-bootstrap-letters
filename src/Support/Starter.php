@@ -1,11 +1,11 @@
 <?php
 
-namespace Nfgarching\Documents\Support;
+namespace Nfgarching\Lettergenerator\Support;
 
-use Nfgarching\Documents\Models\DocumentLayout;
+use Nfgarching\Lettergenerator\Models\LetterLayout;
 
 /**
- * Startausstattung für php artisan nfdocuments:install
+ * Startausstattung für php artisan nfletter:install
  * – zwei Layouts und drei Beispielvorlagen (Brief, Vereinbarung, Vertrag als Word-Datei).
  */
 final class Starter
@@ -18,8 +18,8 @@ final class Starter
                 'name'       => 'Briefbogen (DIN 5008 Form B)',
                 'form'       => 'din5008-b',
                 'is_default' => true,
-                'page'       => DocumentLayout::pageDefaults('din5008-b'),
-                'fields'     => array_merge(DocumentLayout::letterFields(), [
+                'page'       => LetterLayout::pageDefaults('din5008-b'),
+                'fields'     => array_merge(LetterLayout::letterFields(), [
                     ['key' => 'ihr_zeichen', 'label' => 'Ihr Zeichen / Ihre Nachricht', 'type' => 'text', 'default' => '', 'required' => false],
                 ]),
                 'header_html' => <<<'HTML'
@@ -55,7 +55,7 @@ HTML,
                 'name'       => 'Vertrag / Vereinbarung',
                 'form'       => 'plain',
                 'is_default' => false,
-                'page'       => DocumentLayout::pageDefaults('plain'),
+                'page'       => LetterLayout::pageDefaults('plain'),
                 'fields'     => [],
                 'header_html' => '',
                 'follow_header_html' => <<<'HTML'

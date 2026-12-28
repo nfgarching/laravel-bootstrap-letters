@@ -7,9 +7,9 @@
            x-show="!q || @js(mb_strtolower($key.' '.$label)).includes(q.toLowerCase())">
         <button type="button" class="btn btn-link btn-sm p-0 text-start text-decoration-none flex-grow-1"
                 title="{{ $label }} – an der Cursorposition einfügen"
-                x-on:click="nfdocInsert(@js($key))">${{ '{' }}{{ $key }}}</button>
+                x-on:click="nfletterInsert(@js($key))">${{ '{' }}{{ $key }}}</button>
         <button type="button" class="btn btn-link btn-sm p-0 text-body-secondary" title="Als Abschnitt einfügen: nur sichtbar, wenn vorhanden"
-                x-on:click="nfdocInsert(@js($key), true)"><i class="bi bi-braces"></i></button>
+                x-on:click="nfletterInsert(@js($key), true)"><i class="bi bi-braces"></i></button>
       </div>
     @endforeach
   </div>

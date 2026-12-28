@@ -2,7 +2,7 @@
 #
 # In die bestehende docker-compose.yml der Laravel-App übernehmen (gleiches Netzwerk wie die App)
 # oder auf dem QNAP in der Container Station als eigene Anwendung anlegen.
-# Die App erreicht Gotenberg dann unter http://gotenberg:3000 (NFDOCUMENTS_GOTENBERG_URL).
+# Die App erreicht Gotenberg dann unter http://gotenberg:3000 (NFLETTER_GOTENBERG_URL).
 
 services:
   gotenberg:

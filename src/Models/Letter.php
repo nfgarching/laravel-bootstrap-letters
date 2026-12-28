@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Documents\Models;
+namespace Nfgarching\Lettergenerator\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -8,15 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Erzeugtes Dokument. Das PDF wird nicht mehr verändert; sha256 belegt den Stand
- * (z. B. für Download-Links des Mailers). Neue Fassung = neues Dokument mit version + 1.
+ * Erzeugter Brief. Das PDF wird nicht mehr verändert; sha256 belegt den Stand
+ * (z. B. für Download-Links des Mailers). Neue Fassung = neuer Brief mit version + 1.
  *
  * @property array|null $context
  * @property array|null $data
  */
-class Document extends Model
+class Letter extends Model
 {
-    protected $table = 'nfdoc_documents';
+    protected $table = 'nfletter_letters';
 
     protected $guarded = ['id'];
 
@@ -27,12 +27,12 @@ class Document extends Model
 
     public function template(): BelongsTo
     {
-        return $this->belongsTo(DocumentTemplate::class, 'template_id');
+        return $this->belongsTo(LetterTemplate::class, 'template_id');
     }
 
     public function layout(): BelongsTo
     {
-        return $this->belongsTo(DocumentLayout::class, 'layout_id');
+        return $this->belongsTo(LetterLayout::class, 'layout_id');
     }
 
     public static function contextKey(array $context): ?string
@@ -55,7 +55,7 @@ class Document extends Model
 
     public function fileName(string $ext = 'pdf'): string
     {
-        $name = trim(preg_replace('/[^\pL\pN\-_. ]+/u', '', $this->title)) ?: 'Dokument';
+        $name = trim(preg_replace('/[^\pL\pN\-_. ]+/u', '', $this->title)) ?: 'Brief';
 
         return $name.($this->version > 1 ? " (Fassung {$this->version})" : '').'.'.$ext;
     }

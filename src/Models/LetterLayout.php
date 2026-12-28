@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Documents\Models;
+namespace Nfgarching\Lettergenerator\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,9 +17,9 @@ use Illuminate\Support\Facades\Storage;
  * @property array|null $page
  * @property array|null $fields
  */
-class DocumentLayout extends Model
+class LetterLayout extends Model
 {
-    protected $table = 'nfdoc_layouts';
+    protected $table = 'nfletter_layouts';
 
     protected $guarded = ['id'];
 
@@ -104,7 +104,7 @@ class DocumentLayout extends Model
             return null;
         }
 
-        $disk = Storage::disk(config('nfdocuments.storage.disk', 'local'));
+        $disk = Storage::disk(config('nfletter.storage.disk', 'local'));
 
         if (! $disk->exists($this->logo_path)) {
             return null;
@@ -128,6 +128,6 @@ class DocumentLayout extends Model
 
     public function templates(): HasMany
     {
-        return $this->hasMany(DocumentTemplate::class, 'layout_id');
+        return $this->hasMany(LetterTemplate::class, 'layout_id');
     }
 }

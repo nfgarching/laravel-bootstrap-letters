@@ -1,11 +1,11 @@
 <?php
 
-namespace Nfgarching\Documents\Rendering;
+namespace Nfgarching\Lettergenerator\Rendering;
 
 use Illuminate\Support\Carbon;
 use Throwable;
 
-/** Formatiert Eingaben je Feldtyp für die Ausgabe im Dokument */
+/** Formatiert Eingaben je Feldtyp für die Ausgabe im Brief */
 final class ValueFormatter
 {
     public static function display(array $field, mixed $value): string

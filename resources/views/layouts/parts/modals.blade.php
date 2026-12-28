@@ -1,7 +1,7 @@
-{{-- Über die ModalRegistry in jedes Layout eingebunden (DocumentsServiceProvider).
-     Nicht auf der eigenständigen Seite nfdocuments.compose: dort ist die Seite selbst der Dialog. --}}
+{{-- Über die ModalRegistry in jedes Layout eingebunden (LettergeneratorServiceProvider).
+     Nicht auf der eigenständigen Seite nfletter.compose: dort ist die Seite selbst der Dialog. --}}
 @auth
-    @unless (request()->routeIs('nfdocuments.compose'))
-        <livewire:nf-document-composer />
+    @unless (request()->routeIs('nfletter.compose'))
+        <livewire:nf-letter-composer />
     @endunless
 @endauth

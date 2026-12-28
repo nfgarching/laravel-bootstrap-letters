@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Documents\Livewire;
+namespace Nfgarching\Lettergenerator\Livewire;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -8,12 +8,12 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Nfgarching\Documents\DocumentManager;
-use Nfgarching\Documents\Http\Controllers\FileController;
-use Nfgarching\Documents\Livewire\Concerns\EditsFields;
-use Nfgarching\Documents\Models\DocumentLayout;
-use Nfgarching\Documents\Rendering\Values;
-use Nfgarching\Documents\Support\Starter;
+use Nfgarching\Lettergenerator\LetterManager;
+use Nfgarching\Lettergenerator\Http\Controllers\FileController;
+use Nfgarching\Lettergenerator\Livewire\Concerns\EditsFields;
+use Nfgarching\Lettergenerator\Models\LetterLayout;
+use Nfgarching\Lettergenerator\Rendering\Values;
+use Nfgarching\Lettergenerator\Support\Starter;
 use Throwable;
 
 /**
@@ -50,7 +50,7 @@ class LayoutEditor extends Component
     public ?string $notice = null;
     public ?string $saved = null;
 
-    public function mount(?DocumentLayout $layout = null): void
+    public function mount(?LetterLayout $layout = null): void
     {
         $this->authorizeManage();
 
@@ -71,7 +71,7 @@ class LayoutEditor extends Component
         // Neuer Briefbogen: Vorbelegung wie der mitgelieferte
         $starter = Starter::layouts()[0];
         $this->name = 'Neuer Briefbogen';
-        $this->page = DocumentLayout::pageDefaults($this->form);
+        $this->page = LetterLayout::pageDefaults($this->form);
         $this->fields = $starter['fields'];
         $this->header_html = $starter['header_html'];
         $this->sender_line = $starter['sender_line'];
@@ -84,31 +84,31 @@ class LayoutEditor extends Component
     public function updatedForm(): void
     {
         $keep = array_intersect_key($this->page, array_flip(['margin_right', 'margin_left', 'font', 'font_size', 'line_height', 'paragraph', 'color', 'accent', 'logo_height']));
-        $this->page = array_merge(DocumentLayout::pageDefaults($this->form), $keep);
+        $this->page = array_merge(LetterLayout::pageDefaults($this->form), $keep);
 
         if ($this->form !== 'plain' && ! collect($this->fields)->contains('key', 'anschrift')) {
-            $this->fields = array_merge(DocumentLayout::letterFields(), $this->fields);
+            $this->fields = array_merge(LetterLayout::letterFields(), $this->fields);
         }
     }
 
     public function resetGeometry(): void
     {
         $this->page = array_merge($this->page, array_intersect_key(
-            DocumentLayout::pageDefaults($this->form),
+            LetterLayout::pageDefaults($this->form),
             array_flip(['margin_top', 'margin_bottom', 'address_top', 'address_left', 'info_top', 'info_left', 'text_start', 'folds']),
         ));
     }
 
     public function updatedLogo(): void
     {
-        $this->validate(['logo' => ['image', 'mimes:png,jpg,jpeg,svg,webp', 'max:'.(int) config('nfdocuments.uploads.max_kb', 10240)]]);
+        $this->validate(['logo' => ['image', 'mimes:png,jpg,jpeg,svg,webp', 'max:'.(int) config('nfletter.uploads.max_kb', 10240)]]);
         $this->removeLogo = false;
     }
 
     /** Ungespeicherter Stand als Model (für Vorschau und Speichern) */
-    protected function draft(): DocumentLayout
+    protected function draft(): LetterLayout
     {
-        $layout = new DocumentLayout([
+        $layout = new LetterLayout([
             'name'               => $this->name,
             'form'               => $this->form,
             'page'               => $this->page,
@@ -135,13 +135,13 @@ class LayoutEditor extends Component
     #[Computed]
     public function previewHtml(): string
     {
-        $docs = app(DocumentManager::class);
+        $letters = app(LetterManager::class);
         $layout = $this->draft();
         $fields = (array) $layout->fields;
-        $values = $docs->data()->values($fields, $docs->data()->sample($fields), [])
+        $values = $letters->data()->values($fields, $letters->data()->sample($fields), [])
             ->merge(new Values(['akte.az' => '26/0001', 'akte.bezeichnung' => 'Muster ./. Beispiel']));
 
-        return $docs->renderHtml($layout, $this->sampleBody(), $values, preview: true, guides: $this->guides, title: $this->name);
+        return $letters->renderHtml($layout, $this->sampleBody(), $values, preview: true, guides: $this->guides, title: $this->name);
     }
 
     protected function sampleBody(): string
@@ -158,13 +158,13 @@ class LayoutEditor extends Component
     public function pdfTest(): void
     {
         $this->notice = null;
-        $docs = app(DocumentManager::class);
+        $letters = app(LetterManager::class);
         $layout = $this->draft();
         $fields = (array) $layout->fields;
-        $values = $docs->data()->values($fields, $docs->data()->sample($fields), []);
+        $values = $letters->data()->values($fields, $letters->data()->sample($fields), []);
 
         try {
-            $pdf = $docs->gotenberg()->html($docs->renderHtml($layout, $this->sampleBody(), $values, title: $this->name));
+            $pdf = $letters->gotenberg()->html($letters->renderHtml($layout, $this->sampleBody(), $values, title: $this->name));
             $this->js('window.open('.json_encode(FileController::storePreview($pdf)).', "_blank")');
         } catch (Throwable $e) {
             $this->notice = $e->getMessage();
@@ -178,7 +178,7 @@ class LayoutEditor extends Component
 
         $this->validate([
             'name' => ['required', 'string', 'max:120'],
-            'form' => ['required', 'in:'.implode(',', array_keys(DocumentLayout::FORMS))],
+            'form' => ['required', 'in:'.implode(',', array_keys(LetterLayout::FORMS))],
             'page.margin_top' => ['required', 'numeric', 'between:0,80'],
             'page.margin_right' => ['required', 'numeric', 'between:0,60'],
             'page.margin_bottom' => ['required', 'numeric', 'between:0,80'],
@@ -186,8 +186,8 @@ class LayoutEditor extends Component
             'page.font_size' => ['required', 'numeric', 'between:6,20'],
         ] + $this->fieldRules(), $this->fieldMessages());
 
-        $layout = $this->layoutId ? DocumentLayout::findOrFail($this->layoutId) : new DocumentLayout;
-        $disk = Storage::disk(config('nfdocuments.storage.disk', 'local'));
+        $layout = $this->layoutId ? LetterLayout::findOrFail($this->layoutId) : new LetterLayout;
+        $disk = Storage::disk(config('nfletter.storage.disk', 'local'));
 
         if (($this->removeLogo || $this->logo) && $layout->logo_path) {
             $disk->delete($layout->logo_path);
@@ -196,16 +196,16 @@ class LayoutEditor extends Component
 
         if ($this->logo && ! $this->removeLogo) {
             $this->logo_path = $this->logo->storeAs(
-                trim(config('nfdocuments.storage.directory', 'nfdocuments'), '/').'/logos',
+                trim(config('nfletter.storage.directory', 'nfletter'), '/').'/logos',
                 Str::slug($this->name).'-'.Str::lower(Str::random(6)).'.'.$this->logo->getClientOriginalExtension(),
-                ['disk' => config('nfdocuments.storage.disk', 'local')],
+                ['disk' => config('nfletter.storage.disk', 'local')],
             );
             $this->logo = null;
         }
 
         $layout->fill([
             'name'               => $this->name,
-            'slug'               => $layout->slug ?: $this->uniqueSlug(DocumentLayout::class, $this->name, $this->layoutId),
+            'slug'               => $layout->slug ?: $this->uniqueSlug(LetterLayout::class, $this->name, $this->layoutId),
             'form'               => $this->form,
             'page'               => $this->page,
             'header_html'        => $this->header_html,
@@ -218,7 +218,7 @@ class LayoutEditor extends Component
             'logo_path'          => $this->logo_path,
         ])->save();
 
-        if ($this->is_default || ! DocumentLayout::query()->where('is_default', true)->exists()) {
+        if ($this->is_default || ! LetterLayout::query()->where('is_default', true)->exists()) {
             $layout->makeDefault();
             $this->is_default = true;
         }
@@ -227,24 +227,24 @@ class LayoutEditor extends Component
         $this->saved = 'Gespeichert um '.now()->format('H:i:s');
 
         if (! $this->layoutId) {
-            $this->redirectRoute('nfdocuments.layouts.edit', $layout->id, navigate: true);
+            $this->redirectRoute('nfletter.layouts.edit', $layout->id, navigate: true);
         }
     }
 
     public function placeholders(): array
     {
-        return app(DocumentManager::class)->data()->placeholders()
+        return app(LetterManager::class)->data()->placeholders()
             + collect($this->cleanFields())->mapWithKeys(fn ($f) => [$f['key'] => 'Feld: '.$f['label']])->all()
             + ['logo' => 'Logo des Briefbogens'];
     }
 
     public function render()
     {
-        return view('nfdocuments::livewire.layout-editor', [
-            'forms'        => DocumentLayout::FORMS,
-            'fonts'        => array_keys((array) config('nfdocuments.fonts', [])),
-            'types'        => \Nfgarching\Documents\Models\DocumentTemplate::FIELD_TYPES,
+        return view('nfletter::livewire.layout-editor', [
+            'forms'        => LetterLayout::FORMS,
+            'fonts'        => array_keys((array) config('nfletter.fonts', [])),
+            'types'        => \Nfgarching\Lettergenerator\Models\LetterTemplate::FIELD_TYPES,
             'placeholders' => $this->placeholders(),
-        ])->layout(config('nfdocuments.layout', 'layout::popup'));
+        ])->layout(config('nfletter.layout', 'layout::popup'));
     }
 }

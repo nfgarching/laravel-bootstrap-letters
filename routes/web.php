@@ -1,19 +1,19 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Nfgarching\Documents\Http\Controllers\FileController;
-use Nfgarching\Documents\Livewire\DocumentComposer;
-use Nfgarching\Documents\Livewire\LayoutEditor;
-use Nfgarching\Documents\Livewire\Library;
-use Nfgarching\Documents\Livewire\TemplateEditor;
+use Nfgarching\Lettergenerator\Http\Controllers\FileController;
+use Nfgarching\Lettergenerator\Livewire\LetterComposer;
+use Nfgarching\Lettergenerator\Livewire\LayoutEditor;
+use Nfgarching\Lettergenerator\Livewire\Library;
+use Nfgarching\Lettergenerator\Livewire\TemplateEditor;
 
-$prefix = config('nfdocuments.route_prefix', 'nfdocuments');
+$prefix = config('nfletter.route_prefix', 'nfletter');
 
 Route::middleware(['web', 'auth'])
     ->prefix($prefix)
-    ->name('nfdocuments.')
+    ->name('nfletter.')
     ->group(function () {
-        // Verwaltung: Vorlagen, Briefbögen, erzeugte Dokumente
+        // Verwaltung: Vorlagen, Briefbögen, erzeugte Briefe
         Route::get('/', Library::class)->name('index');
 
         Route::get('layouts/create', LayoutEditor::class)->name('layouts.create');
@@ -23,14 +23,14 @@ Route::middleware(['web', 'auth'])
         Route::get('templates/{template}', TemplateEditor::class)->whereNumber('template')->name('templates.edit');
         Route::get('templates/{template}/docx', [FileController::class, 'templateDocx'])->whereNumber('template')->name('templates.docx');
 
-        // Dokument erstellen als eigene Seite (Popup/Tab); sonst Modal über 'nfdocuments-open'
-        Route::get('compose', DocumentComposer::class)->name('compose');
+        // Brief erstellen als eigene Seite (Popup/Tab); sonst Modal über 'nfletter-open'
+        Route::get('compose', LetterComposer::class)->name('compose');
 
         Route::get('preview/{key}', [FileController::class, 'preview'])->where('key', '[A-Za-z0-9]{40}')->name('preview');
-        Route::get('documents/{document}/{format?}', [FileController::class, 'document'])
-            ->whereNumber('document')->whereIn('format', ['pdf', 'docx'])->name('document');
+        Route::get('letters/{letter}/{format?}', [FileController::class, 'letter'])
+            ->whereNumber('letter')->whereIn('format', ['pdf', 'docx'])->name('letter');
     });
 
 // paged.js für die Live-Vorschau (statische Bibliothek, MIT-Lizenz). Ohne Login, weil die
 // Vorschau in einem abgeschotteten iframe (sandbox) läuft, das keine Cookies mitsendet.
-Route::get($prefix.'/assets/paged.polyfill.min.js', [FileController::class, 'paged'])->name('nfdocuments.paged');
+Route::get($prefix.'/assets/paged.polyfill.min.js', [FileController::class, 'paged'])->name('nfletter.paged');

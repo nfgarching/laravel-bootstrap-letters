@@ -1,11 +1,11 @@
 <?php
 
-namespace Nfgarching\Documents\Contracts;
+namespace Nfgarching\Lettergenerator\Contracts;
 
 /**
  * Liefert Werte für Platzhalter, z. B. aus der Akte.
  *
- * Registrierung in config/nfdocuments.php unter 'providers'.
+ * Registrierung in config/nfletter.php unter 'providers'.
  * Die Werte dürfen verschachtelt (['mandant' => ['name' => …]]) oder mit
  * Punkten (['mandant.name' => …]) angegeben werden; Platzhalter: ${mandant.name}.
  */

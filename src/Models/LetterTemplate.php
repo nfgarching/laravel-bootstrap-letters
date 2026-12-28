@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Documents\Models;
+namespace Nfgarching\Lettergenerator\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -20,9 +20,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * @property array|null $fields
  */
-class DocumentTemplate extends Model
+class LetterTemplate extends Model
 {
-    protected $table = 'nfdoc_templates';
+    protected $table = 'nfletter_templates';
 
     protected $guarded = ['id'];
 
@@ -48,18 +48,18 @@ class DocumentTemplate extends Model
 
     public function layout(): BelongsTo
     {
-        return $this->belongsTo(DocumentLayout::class, 'layout_id');
+        return $this->belongsTo(LetterLayout::class, 'layout_id');
     }
 
-    public function documents(): HasMany
+    public function letters(): HasMany
     {
-        return $this->hasMany(Document::class, 'template_id');
+        return $this->hasMany(Letter::class, 'template_id');
     }
 
     /** Briefbogen der Vorlage oder Standard-Briefbogen */
-    public function resolvedLayout(): ?DocumentLayout
+    public function resolvedLayout(): ?LetterLayout
     {
-        return $this->layout ?? DocumentLayout::defaultLayout();
+        return $this->layout ?? LetterLayout::defaultLayout();
     }
 
     /** Felder des Briefbogens (falls HTML) gefolgt von den Feldern der Vorlage; gleicher Schlüssel: Vorlage gewinnt */

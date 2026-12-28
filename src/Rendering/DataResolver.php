@@ -1,13 +1,13 @@
 <?php
 
-namespace Nfgarching\Documents\Rendering;
+namespace Nfgarching\Lettergenerator\Rendering;
 
 use Illuminate\Contracts\Container\Container;
-use Nfgarching\Documents\Contracts\DataProvider;
+use Nfgarching\Lettergenerator\Contracts\DataProvider;
 use Throwable;
 
 /**
- * Sammelt Werte aus den Datenquellen und den Eingaben eines Dokuments.
+ * Sammelt Werte aus den Datenquellen und den Eingaben eines Briefs.
  * Eingaben überschreiben Werte der Quellen mit gleichem Schlüssel.
  */
 class DataResolver
@@ -20,7 +20,7 @@ class DataResolver
     /** @return list<DataProvider> */
     public function providers(): array
     {
-        return $this->providers ??= collect((array) config('nfdocuments.providers', []))
+        return $this->providers ??= collect((array) config('nfletter.providers', []))
             ->filter(fn ($class) => is_string($class) && class_exists($class))
             ->map(fn ($class) => $this->app->make($class))
             ->filter(fn ($p) => $p instanceof DataProvider)

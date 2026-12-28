@@ -1,27 +1,27 @@
 <?php
 
-namespace Nfgarching\Documents\Livewire;
+namespace Nfgarching\Lettergenerator\Livewire;
 
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Nfgarching\Documents\DocumentManager;
-use Nfgarching\Documents\Http\Controllers\FileController;
-use Nfgarching\Documents\Models\Document;
-use Nfgarching\Documents\Models\DocumentTemplate;
+use Nfgarching\Lettergenerator\LetterManager;
+use Nfgarching\Lettergenerator\Http\Controllers\FileController;
+use Nfgarching\Lettergenerator\Models\Letter;
+use Nfgarching\Lettergenerator\Models\LetterTemplate;
 use Throwable;
 
 /**
- * Dokument aus einer Vorlage erstellen: Vorlage wählen, Felder ausfüllen,
+ * Brief aus einer Vorlage erstellen: Vorlage wählen, Felder ausfüllen,
  * Live-Vorschau, PDF erzeugen und ablegen, optional per E-Mail versenden.
  *
- * Öffnen:   Livewire.dispatch('nfdocuments-open', { options: { context: { akte: 123 }, template: 'anschreiben' } })
- *           $this->dispatch('nfdocuments-open', options: [...])
- * Seite:    route('nfdocuments.compose', ['akte' => 123, 'template' => 'anschreiben'])
- * Danach:   Event 'nfdocuments-created' mit { id } (ID des Dokuments)
+ * Öffnen:   Livewire.dispatch('nfletter-open', { options: { context: { akte: 123 }, template: 'anschreiben' } })
+ *           $this->dispatch('nfletter-open', options: [...])
+ * Seite:    route('nfletter.compose', ['akte' => 123, 'template' => 'anschreiben'])
+ * Danach:   Event 'nfletter-created' mit { id } (ID des Briefs)
  */
-class DocumentComposer extends Component
+class LetterComposer extends Component
 {
     #[Locked]
     public array $context = [];
@@ -36,7 +36,7 @@ class DocumentComposer extends Component
     public string $search = '';
     public string $category = '';
 
-    public ?int $documentId = null;
+    public ?int $letterId = null;
     public ?string $notice = null;
     public array $missing = [];
 
@@ -46,7 +46,7 @@ class DocumentComposer extends Component
 
     public function mount(): void
     {
-        if (request()->routeIs('nfdocuments.compose')) {
+        if (request()->routeIs('nfletter.compose')) {
             $this->page = true;
             $q = request()->query();
             $this->open([
@@ -58,14 +58,14 @@ class DocumentComposer extends Component
         }
     }
 
-    #[On('nfdocuments-open')]
+    #[On('nfletter-open')]
     public function open(array $options = [], bool $show = true): void
     {
-        $this->reset(['templateId', 'input', 'title', 'search', 'category', 'documentId', 'notice', 'missing']);
+        $this->reset(['templateId', 'input', 'title', 'search', 'category', 'letterId', 'notice', 'missing']);
         $this->context = (array) ($options['context'] ?? []);
 
         if ($tpl = $options['template'] ?? null) {
-            $template = DocumentTemplate::query()->active()
+            $template = LetterTemplate::query()->active()
                 ->where(is_numeric($tpl) ? 'id' : 'slug', $tpl)
                 ->first();
 
@@ -75,22 +75,22 @@ class DocumentComposer extends Component
         }
 
         if ($show) {
-            $this->dispatch('nfdocuments-show');
+            $this->dispatch('nfletter-show');
         }
     }
 
     public function choose(int $id, array $values = [], ?string $title = null): void
     {
-        $template = DocumentTemplate::query()->active()->findOrFail($id);
-        $docs = app(DocumentManager::class);
+        $template = LetterTemplate::query()->active()->findOrFail($id);
+        $letters = app(LetterManager::class);
 
         $this->templateId = $template->id;
         $this->input = static::toWire(array_replace(
-            $docs->defaults($template, $this->context),
+            $letters->defaults($template, $this->context),
             array_intersect_key($values, array_flip(array_column($template->allFields(), 'key'))),
         ));
         $this->title = $title ?: $template->name;
-        $this->documentId = null;
+        $this->letterId = null;
         $this->notice = null;
         $this->missing = [];
     }
@@ -125,19 +125,19 @@ class DocumentComposer extends Component
 
     public function back(): void
     {
-        $this->reset(['templateId', 'input', 'title', 'documentId', 'notice', 'missing']);
+        $this->reset(['templateId', 'input', 'title', 'letterId', 'notice', 'missing']);
     }
 
     #[Computed]
-    public function chosen(): ?DocumentTemplate
+    public function chosen(): ?LetterTemplate
     {
-        return $this->templateId ? DocumentTemplate::with('layout')->find($this->templateId) : null;
+        return $this->templateId ? LetterTemplate::with('layout')->find($this->templateId) : null;
     }
 
     #[Computed]
     public function templates()
     {
-        return DocumentTemplate::query()->active()
+        return LetterTemplate::query()->active()
             ->when($this->category, fn ($q) => $q->where('category', $this->category))
             ->when($this->search, fn ($q) => $q->where('name', 'like', '%'.$this->search.'%'))
             ->orderBy('sort')->orderBy('name')
@@ -145,7 +145,7 @@ class DocumentComposer extends Component
             ->groupBy('category');
     }
 
-    /** Frühere Dokumente aus derselben Vorlage im selben Kontext */
+    /** Frühere Briefe aus derselben Vorlage im selben Kontext */
     #[Computed]
     public function history()
     {
@@ -153,7 +153,7 @@ class DocumentComposer extends Component
             return collect();
         }
 
-        return Document::query()->forContext($this->context)
+        return Letter::query()->forContext($this->context)
             ->where('template_id', $this->templateId)
             ->latest()->limit(5)->get(['id', 'title', 'version', 'created_at', 'engine']);
     }
@@ -167,7 +167,7 @@ class DocumentComposer extends Component
             return null;
         }
 
-        return app(DocumentManager::class)->previewHtml($t, $this->context, $this->values());
+        return app(LetterManager::class)->previewHtml($t, $this->context, $this->values());
     }
 
     public function pdfPreview(): void
@@ -175,7 +175,7 @@ class DocumentComposer extends Component
         $this->notice = null;
 
         try {
-            $pdf = app(DocumentManager::class)->pdf($this->chosen(), $this->context, $this->values(), draft: true);
+            $pdf = app(LetterManager::class)->pdf($this->chosen(), $this->context, $this->values(), draft: true);
             $this->js('window.open('.json_encode(FileController::storePreview($pdf)).', "_blank")');
         } catch (Throwable $e) {
             $this->notice = $e->getMessage();
@@ -186,13 +186,13 @@ class DocumentComposer extends Component
     {
         $this->notice = null;
         $t = $this->chosen();
-        $docs = app(DocumentManager::class);
+        $letters = app(LetterManager::class);
 
         if (! $t) {
             return;
         }
 
-        $this->missing = $docs->missing($t, $this->values());
+        $this->missing = $letters->missing($t, $this->values());
 
         if ($this->missing) {
             $this->notice = 'Bitte noch ausfüllen: '.implode(', ', $this->missing);
@@ -201,7 +201,7 @@ class DocumentComposer extends Component
         }
 
         try {
-            $doc = $docs->generate($t, $this->context, $this->values(), $this->title);
+            $letter = $letters->generate($t, $this->context, $this->values(), $this->title);
         } catch (Throwable $e) {
             report($e);
             $this->notice = $e->getMessage();
@@ -209,15 +209,15 @@ class DocumentComposer extends Component
             return;
         }
 
-        $this->documentId = $doc->id;
+        $this->letterId = $letter->id;
         unset($this->history);
-        $this->dispatch('nfdocuments-created', id: $doc->id);
+        $this->dispatch('nfletter-created', id: $letter->id);
     }
 
     #[Computed]
-    public function document(): ?Document
+    public function letter(): ?Letter
     {
-        return $this->documentId ? Document::find($this->documentId) : null;
+        return $this->letterId ? Letter::find($this->letterId) : null;
     }
 
     public function mailerAvailable(): bool
@@ -228,26 +228,26 @@ class DocumentComposer extends Component
     /** Übergabe an nfgarching/mailer (Pfad muss in nfmailer.attachments erlaubt sein) */
     public function sendByMail(): void
     {
-        $doc = $this->document();
+        $letter = $this->letter();
 
-        if (! $doc || ! $this->mailerAvailable()) {
+        if (! $letter || ! $this->mailerAvailable()) {
             return;
         }
 
-        $this->dispatch('nfdocuments-hide');
+        $this->dispatch('nfletter-hide');
         $this->dispatch('nfmailer-open', options: [
             'context'     => $this->context,
-            'subject'     => $doc->title,
-            'attachments' => [$doc->mailAttachment()],
+            'subject'     => $letter->title,
+            'attachments' => [$letter->mailAttachment()],
         ]);
     }
 
     public function render()
     {
-        $view = view('nfdocuments::livewire.document-composer', [
-            'categories' => (array) config('nfdocuments.categories'),
+        $view = view('nfletter::livewire.letter-composer', [
+            'categories' => (array) config('nfletter.categories'),
         ]);
 
-        return $this->page ? $view->layout(config('nfdocuments.layout', 'layout::popup')) : $view;
+        return $this->page ? $view->layout(config('nfletter.layout', 'layout::popup')) : $view;
     }
 }

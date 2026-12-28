@@ -1,15 +1,15 @@
 <?php
 
-namespace Nfgarching\Documents\Rendering;
+namespace Nfgarching\Lettergenerator\Rendering;
 
-use Nfgarching\Documents\Models\DocumentLayout;
+use Nfgarching\Lettergenerator\Models\LetterLayout;
 
 /**
  * Baut aus Briefbogen + Vorlagentext + Werten eine vollständige HTML-Seite.
  *
  * Den Seitenumbruch übernimmt paged.js (CSS Paged Media) – im Browser für die
  * Live-Vorschau und in Gotenbergs Chromium für das PDF; Vorschau und Druck sehen
- * deshalb gleich aus. Kopf-/Fußzeilen und Seitenzahlen setzt danach nfdocDecorate()
+ * deshalb gleich aus. Kopf-/Fußzeilen und Seitenzahlen setzt danach nfletterDecorate()
  * in jede Seite (zuverlässiger als die Randfelder von paged.js).
  */
 class HtmlRenderer
@@ -17,14 +17,14 @@ class HtmlRenderer
     /**
      * @param  array{mode?: 'preview'|'final', paged_src?: string, title?: string, guides?: bool}  $opts
      */
-    public function render(?DocumentLayout $layout, string $body, Values $values, array $opts = []): string
+    public function render(?LetterLayout $layout, string $body, Values $values, array $opts = []): string
     {
-        $layout ??= new DocumentLayout(['form' => 'plain']);
+        $layout ??= new LetterLayout(['form' => 'plain']);
         $s = $layout->settings();
         $preview = ($opts['mode'] ?? 'final') === 'preview';
         $guides = $preview && ($opts['guides'] ?? false);
         $pagedSrc = $opts['paged_src'] ?? 'paged.polyfill.min.js';
-        $title = e($opts['title'] ?? 'Dokument');
+        $title = e($opts['title'] ?? 'Brief');
 
         $logo = ($uri = $layout->logoDataUri())
             ? '<img class="nf-logo" src="'.$uri.'" alt="">'
@@ -38,7 +38,7 @@ class HtmlRenderer
 
         $fill = fn (?string $tpl) => Placeholders::renderHtml((string) $tpl, $values, $html, $preview);
 
-        // Kopf-/Fußzeile werden nach dem Umbruch in jede Seite gesetzt (siehe nfdocDecorate)
+        // Kopf-/Fußzeile werden nach dem Umbruch in jede Seite gesetzt (siehe nfletterDecorate)
         $decorate = json_encode([
             'footer'     => trim((string) $layout->footer_html) !== '' ? $fill($layout->footer_html) : null,
             'follow'     => trim((string) $layout->follow_header_html) !== '' ? $fill($layout->follow_header_html) : null,
@@ -57,11 +57,11 @@ class HtmlRenderer
 
         // Vorschau: Zoom auf Fensterbreite, Seitenzahl und Scrollposition an das Elternfenster melden
         $ready = $preview
-            ? 'nfdocDecorate(); window.nfdocReady = true; nfdocZoom(); window.addEventListener("resize", nfdocZoom);'
-                .' window.addEventListener("scroll", function () { parent.postMessage({ nfdoc: "scroll", y: window.scrollY }, "*"); });'
-                .' window.addEventListener("message", function (e) { if (e.data && e.data.nfdocScrollTo != null) window.scrollTo(0, e.data.nfdocScrollTo); });'
-                .' parent.postMessage({ nfdoc: "ready", pages: document.querySelectorAll(".pagedjs_page").length }, "*");'
-            : 'nfdocDecorate(); window.nfdocReady = true;';
+            ? 'nfletterDecorate(); window.nfletterReady = true; nfletterZoom(); window.addEventListener("resize", nfletterZoom);'
+                .' window.addEventListener("scroll", function () { parent.postMessage({ nfletter: "scroll", y: window.scrollY }, "*"); });'
+                .' window.addEventListener("message", function (e) { if (e.data && e.data.nfletterScrollTo != null) window.scrollTo(0, e.data.nfletterScrollTo); });'
+                .' parent.postMessage({ nfletter: "ready", pages: document.querySelectorAll(".pagedjs_page").length }, "*");'
+            : 'nfletterDecorate(); window.nfletterReady = true;';
 
         return <<<HTML
 <!DOCTYPE html>
@@ -74,8 +74,8 @@ class HtmlRenderer
 </style>
 {$this->screenCss($preview)}
 <script>
-var NFDOC = {$decorate};
-function nfdocDecorate() {
+var NFLETTER = {$decorate};
+function nfletterDecorate() {
   var pages = document.querySelectorAll('.pagedjs_page'), total = pages.length;
   pages.forEach(function (page, i) {
     var sheet = page.querySelector('.pagedjs_sheet') || page;
@@ -87,12 +87,12 @@ function nfdocDecorate() {
       el.querySelectorAll('.nf-pages').forEach(function (n) { n.textContent = total; });
       sheet.appendChild(el);
     }
-    var box = 'position:absolute;left:' + NFDOC.left + 'mm;width:' + NFDOC.width + 'mm;';
-    if (NFDOC.footer) place(NFDOC.footer, 'nf-footer', box + 'top:' + (297 - NFDOC.bottom + 5) + 'mm');
-    if (NFDOC.follow && (i > 0 || NFDOC.followFirst)) place(NFDOC.follow, 'nf-follow', box + 'bottom:' + (297 - NFDOC.top + 5) + 'mm');
+    var box = 'position:absolute;left:' + NFLETTER.left + 'mm;width:' + NFLETTER.width + 'mm;';
+    if (NFLETTER.footer) place(NFLETTER.footer, 'nf-footer', box + 'top:' + (297 - NFLETTER.bottom + 5) + 'mm');
+    if (NFLETTER.follow && (i > 0 || NFLETTER.followFirst)) place(NFLETTER.follow, 'nf-follow', box + 'bottom:' + (297 - NFLETTER.top + 5) + 'mm');
   });
 }
-function nfdocZoom() {
+function nfletterZoom() {
   var p = document.querySelector('.pagedjs_page'); if (!p) return;
   var z = Math.min(1, (window.innerWidth - 24) / p.offsetWidth);
   document.documentElement.style.setProperty('--nf-zoom', z);
@@ -111,7 +111,7 @@ window.PagedConfig = { auto: true, after: function () { {$ready} } };
 HTML;
     }
 
-    private function letterhead(DocumentLayout $layout, array $s, \Closure $fill): string
+    private function letterhead(LetterLayout $layout, array $s, \Closure $fill): string
     {
         $mt = (float) $s['margin_top'];
         $ml = (float) $s['margin_left'];
@@ -154,7 +154,7 @@ HTML : '';
 
     private function css(array $s, bool $preview, bool $guides): string
     {
-        $fonts = (array) config('nfdocuments.fonts', []);
+        $fonts = (array) config('nfletter.fonts', []);
         $family = $fonts[$s['font']] ?? $s['font'];
         $m = "{$s['margin_top']}mm {$s['margin_right']}mm {$s['margin_bottom']}mm {$s['margin_left']}mm";
 

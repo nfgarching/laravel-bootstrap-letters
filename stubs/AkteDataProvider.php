@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Documents;
+namespace App\Letters;
 
 use Illuminate\Support\Facades\Gate;
-use Nfgarching\Documents\Contracts\DataProvider;
+use Nfgarching\Lettergenerator\Contracts\DataProvider;
 
 /**
  * BEISPIEL – an die eigenen Models anpassen.

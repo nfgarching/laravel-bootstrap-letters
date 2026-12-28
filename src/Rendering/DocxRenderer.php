@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Documents\Rendering;
+namespace Nfgarching\Lettergenerator\Rendering;
 
 use PhpOffice\PhpWord\Settings;
 
@@ -76,7 +76,7 @@ class DocxRenderer
             $tp->setValue($v, ($value === null || $value === '') && $highlight ? "[{$v}]" : (string) $value);
         }
 
-        $tmp = tempnam(sys_get_temp_dir(), 'nfdoc');
+        $tmp = tempnam(sys_get_temp_dir(), 'nfletter');
         @unlink($tmp);
         $out = $tmp.'.docx';
         $tp->saveAs($out);

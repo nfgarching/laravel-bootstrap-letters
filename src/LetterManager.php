@@ -1,29 +1,29 @@
 <?php
 
-namespace Nfgarching\Documents;
+namespace Nfgarching\Lettergenerator;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Nfgarching\Documents\Models\Document;
-use Nfgarching\Documents\Models\DocumentLayout;
-use Nfgarching\Documents\Models\DocumentTemplate;
-use Nfgarching\Documents\Pdf\Gotenberg;
-use Nfgarching\Documents\Rendering\DataResolver;
-use Nfgarching\Documents\Rendering\DocxRenderer;
-use Nfgarching\Documents\Rendering\HtmlRenderer;
-use Nfgarching\Documents\Rendering\Placeholders;
-use Nfgarching\Documents\Rendering\Values;
+use Nfgarching\Lettergenerator\Models\Letter;
+use Nfgarching\Lettergenerator\Models\LetterLayout;
+use Nfgarching\Lettergenerator\Models\LetterTemplate;
+use Nfgarching\Lettergenerator\Pdf\Gotenberg;
+use Nfgarching\Lettergenerator\Rendering\DataResolver;
+use Nfgarching\Lettergenerator\Rendering\DocxRenderer;
+use Nfgarching\Lettergenerator\Rendering\HtmlRenderer;
+use Nfgarching\Lettergenerator\Rendering\Placeholders;
+use Nfgarching\Lettergenerator\Rendering\Values;
 use RuntimeException;
 
 /**
  * Einstieg für Apps und andere Packages:
  *
- *   $docs = app(DocumentManager::class);
- *   $doc  = $docs->generate($template, ['akte' => 123], ['betreff' => '…']);
- *   $pdf  = $docs->pdf($template, $context, $input);           // nur Bytes, ohne Speichern
- *   $pdf  = $docs->htmlToPdf('<p>…</p>', $layout, $values);    // freier Text auf Briefbogen
+ *   $letters = app(LetterManager::class);
+ *   $letter  = $letters->generate($template, ['akte' => 123], ['betreff' => '…']);
+ *   $pdf  = $letters->pdf($template, $context, $input);           // nur Bytes, ohne Speichern
+ *   $pdf  = $letters->htmlToPdf('<p>…</p>', $layout, $values);    // freier Text auf Briefbogen
  */
-class DocumentManager
+class LetterManager
 {
     public function __construct(
         private DataResolver $data,
@@ -42,18 +42,18 @@ class DocumentManager
     }
 
     /** Eingabefelder mit Vorgabewerten für den Kontext */
-    public function defaults(DocumentTemplate $template, array $context = []): array
+    public function defaults(LetterTemplate $template, array $context = []): array
     {
         return $this->data->defaults($template->allFields(), $context);
     }
 
-    public function values(DocumentTemplate $template, array $context, array $input): Values
+    public function values(LetterTemplate $template, array $context, array $input): Values
     {
         return $this->data->values($template->allFields(), $input, $context);
     }
 
     /** Felder, die Pflicht sind und leer blieben: [key => label] */
-    public function missing(DocumentTemplate $template, array $input): array
+    public function missing(LetterTemplate $template, array $input): array
     {
         return collect($template->allFields())
             ->filter(fn ($f) => ! empty($f['required']) && trim((string) ($input[$f['key']] ?? '')) === '')
@@ -63,7 +63,7 @@ class DocumentManager
 
     /** Vollständige HTML-Seite (Vorschau im Browser oder für Gotenberg) */
     public function renderHtml(
-        ?DocumentLayout $layout,
+        ?LetterLayout $layout,
         string $body,
         Values $values,
         bool $preview = false,
@@ -74,11 +74,11 @@ class DocumentManager
             'mode'      => $preview ? 'preview' : 'final',
             'guides'    => $guides,
             'title'     => $title,
-            'paged_src' => $preview ? route('nfdocuments.paged') : 'paged.polyfill.min.js',
+            'paged_src' => $preview ? route('nfletter.paged') : 'paged.polyfill.min.js',
         ]);
     }
 
-    public function previewHtml(DocumentTemplate $template, array $context, array $input): string
+    public function previewHtml(LetterTemplate $template, array $context, array $input): string
     {
         return $this->renderHtml(
             $template->resolvedLayout(),
@@ -90,42 +90,42 @@ class DocumentManager
     }
 
     /** PDF-Bytes ohne Speichern (Vorschau) */
-    public function pdf(DocumentTemplate $template, array $context, array $input, bool $draft = false): string
+    public function pdf(LetterTemplate $template, array $context, array $input, bool $draft = false): string
     {
         return $this->build($template, $this->values($template, $context, $input), $draft)['pdf'];
     }
 
     /** Freier HTML-Text auf einem Briefbogen, z. B. aus dem Textgenerator */
-    public function htmlToPdf(string $body, ?DocumentLayout $layout = null, ?Values $values = null, ?string $title = null): string
+    public function htmlToPdf(string $body, ?LetterLayout $layout = null, ?Values $values = null, ?string $title = null): string
     {
-        $layout ??= DocumentLayout::defaultLayout();
+        $layout ??= LetterLayout::defaultLayout();
         $values ??= $this->data->providerValues([]);
 
         return $this->gotenberg()->html(
             $this->renderHtml($layout, $body, $values, title: $title),
-            ['Title' => $title, 'Creator' => config('nfdocuments.kanzlei.name')],
+            ['Title' => $title, 'Creator' => config('nfletter.kanzlei.name')],
         );
     }
 
     /**
-     * Dokument erzeugen und ablegen. Gleiche Vorlage im gleichen Kontext → neue Fassung.
+     * Brief erzeugen und ablegen. Gleiche Vorlage im gleichen Kontext → neue Fassung.
      */
-    public function generate(DocumentTemplate $template, array $context = [], array $input = [], ?string $title = null): Document
+    public function generate(LetterTemplate $template, array $context = [], array $input = [], ?string $title = null): Letter
     {
         $values = $this->values($template, $context, $input);
         $built = $this->build($template, $values);
 
-        $title = trim((string) ($title ?: Placeholders::renderText($template->name, $values))) ?: 'Dokument';
-        $contextKey = Document::contextKey($context);
-        $version = 1 + (int) Document::query()
+        $title = trim((string) ($title ?: Placeholders::renderText($template->name, $values))) ?: 'Brief';
+        $contextKey = Letter::contextKey($context);
+        $version = 1 + (int) Letter::query()
             ->where('template_id', $template->id)
             ->where('context_key', $contextKey)
             ->where('title', $title)
             ->max('version');
 
-        $diskName = config('nfdocuments.storage.disk', 'local');
+        $diskName = config('nfletter.storage.disk', 'local');
         $disk = Storage::disk($diskName);
-        $dir = trim(config('nfdocuments.storage.directory', 'nfdocuments'), '/').'/'.now()->format('Y/m');
+        $dir = trim(config('nfletter.storage.directory', 'nfletter'), '/').'/'.now()->format('Y/m');
         $base = $dir.'/'.now()->format('Ymd-His').'-'.Str::slug($title).'-'.Str::lower(Str::random(6));
 
         $disk->put($base.'.pdf', $built['pdf']);
@@ -137,7 +137,7 @@ class DocumentManager
             @unlink($built['docx']);
         }
 
-        return Document::create([
+        return Letter::create([
             'template_id' => $template->id,
             'layout_id'   => $template->engine === 'html' ? $template->resolvedLayout()?->id : null,
             'user_id'     => auth()->id(),
@@ -157,9 +157,9 @@ class DocumentManager
     }
 
     /** @return array{pdf: string, html: ?string, docx: ?string} */
-    private function build(DocumentTemplate $template, Values $values, bool $draft = false): array
+    private function build(LetterTemplate $template, Values $values, bool $draft = false): array
     {
-        $meta = ['Title' => $template->name, 'Creator' => (string) config('nfdocuments.kanzlei.name')];
+        $meta = ['Title' => $template->name, 'Creator' => (string) config('nfletter.kanzlei.name')];
 
         if ($template->engine === 'docx') {
             $source = $this->templateFile($template);
@@ -183,15 +183,15 @@ class DocumentManager
     }
 
     /** Word-Vorlage als lokale temporäre Datei (Disk kann auch S3/NAS sein) */
-    public function templateFile(DocumentTemplate $template): string
+    public function templateFile(LetterTemplate $template): string
     {
-        $disk = Storage::disk(config('nfdocuments.storage.disk', 'local'));
+        $disk = Storage::disk(config('nfletter.storage.disk', 'local'));
 
         if (! $template->docx_path || ! $disk->exists($template->docx_path)) {
             throw new RuntimeException("Für die Vorlage „{$template->name}“ ist keine Word-Datei hinterlegt.");
         }
 
-        $tmp = tempnam(sys_get_temp_dir(), 'nfdoctpl');
+        $tmp = tempnam(sys_get_temp_dir(), 'nflettertpl');
         @unlink($tmp);
         $tmp .= '.docx';
         file_put_contents($tmp, $disk->get($template->docx_path));
@@ -200,7 +200,7 @@ class DocumentManager
     }
 
     /** Ausgefüllte Word-Datei ohne PDF (zum Weiterbearbeiten in Word) */
-    public function filledDocx(DocumentTemplate $template, array $context, array $input): string
+    public function filledDocx(LetterTemplate $template, array $context, array $input): string
     {
         $source = $this->templateFile($template);
 
@@ -212,7 +212,7 @@ class DocumentManager
     }
 
     /** Platzhalter einer Word-Vorlage */
-    public function docxPlaceholders(DocumentTemplate $template): array
+    public function docxPlaceholders(LetterTemplate $template): array
     {
         $source = $this->templateFile($template);
 

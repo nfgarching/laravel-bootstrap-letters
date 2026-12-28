@@ -1,10 +1,10 @@
 <?php
 
-namespace Nfgarching\Documents\Data;
+namespace Nfgarching\Lettergenerator\Data;
 
-use Nfgarching\Documents\Contracts\DataProvider;
+use Nfgarching\Lettergenerator\Contracts\DataProvider;
 
-/** Stammdaten aus config('nfdocuments.kanzlei') als ${kanzlei.*} */
+/** Stammdaten aus config('nfletter.kanzlei') als ${kanzlei.*} */
 class KanzleiProvider implements DataProvider
 {
     public const LABELS = [
@@ -31,7 +31,7 @@ class KanzleiProvider implements DataProvider
 
     public function values(array $context): array
     {
-        $k = (array) config('nfdocuments.kanzlei', []);
+        $k = (array) config('nfletter.kanzlei', []);
         $k['absender'] = implode(' · ', array_filter([$k['name'] ?? '', $k['strasse'] ?? '', $k['plz_ort'] ?? '']));
 
         return ['kanzlei' => $k];

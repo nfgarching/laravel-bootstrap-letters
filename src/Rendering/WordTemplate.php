@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Documents\Rendering;
+namespace Nfgarching\Lettergenerator\Rendering;
 
 use PhpOffice\PhpWord\TemplateProcessor;
 

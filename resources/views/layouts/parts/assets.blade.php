@@ -13,8 +13,8 @@
   .jodit-wysiwyg mark, .jodit-wysiwyg code { background: #fff3cd; }
 </style>
 <script>
-  // Text-Editor an eine Livewire-Eigenschaft binden: x-data="nfdocEditor('body', { height: 420 })"
-  window.nfdocEditor = function (prop, opts) {
+  // Text-Editor an eine Livewire-Eigenschaft binden: x-data="nfletterEditor('body', { height: 420 })"
+  window.nfletterEditor = function (prop, opts) {
     opts = opts || {};
     return {
       editor: null,
@@ -47,17 +47,17 @@
           clearTimeout(timer);
           timer = setTimeout(() => this.$wire.set(prop, value), opts.delay || 600);
         });
-        this.editor.events.on('focus', () => { window.nfdocActive = this.editor; });
-        if (!window.nfdocActive) window.nfdocActive = this.editor;
+        this.editor.events.on('focus', () => { window.nfletterActive = this.editor; });
+        if (!window.nfletterActive) window.nfletterActive = this.editor;
       },
       destroy() { this.editor && this.editor.destruct(); },
     };
   };
 
   // Platzhalter an der Cursorposition des zuletzt benutzten Editors einfügen
-  window.nfdocInsert = function (key, block) {
+  window.nfletterInsert = function (key, block) {
     const text = block ? '${#' + key + '}…${/' + key + '}' : '${' + key + '}';
-    const ed = window.nfdocActive;
+    const ed = window.nfletterActive;
     if (ed && document.body.contains(ed.container)) {
       ed.s.focus();
       ed.s.insertHTML(text);
@@ -67,7 +67,7 @@
   };
 
   // Vorschau-iframe: Seitenzahl anzeigen und Scrollposition über Neuladen hinweg halten
-  window.nfdocPreview = function () {
+  window.nfletterPreview = function () {
     return {
       y: 0,
       pages: 0,
@@ -75,10 +75,10 @@
         window.addEventListener('message', (e) => {
           const frame = this.$refs.frame;
           if (!frame || e.source !== frame.contentWindow || !e.data) return;
-          if (e.data.nfdoc === 'scroll') this.y = e.data.y;
-          if (e.data.nfdoc === 'ready') {
+          if (e.data.nfletter === 'scroll') this.y = e.data.y;
+          if (e.data.nfletter === 'ready') {
             this.pages = e.data.pages;
-            frame.contentWindow.postMessage({ nfdocScrollTo: this.y }, '*');
+            frame.contentWindow.postMessage({ nfletterScrollTo: this.y }, '*');
           }
         });
       },

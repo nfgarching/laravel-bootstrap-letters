@@ -1,26 +1,26 @@
 <div>
 @if ($page)
-<div class="container-fluid py-3" x-on:nfdocuments-hide.window="setTimeout(() => window.close(), 300)">
+<div class="container-fluid py-3" x-on:nfletter-hide.window="setTimeout(() => window.close(), 300)">
   <div class="border rounded bg-body">
 @else
-<div class="modal fade" id="nfdocumentsModal" tabindex="-1" aria-labelledby="nfdocumentsTitle" aria-hidden="true"
+<div class="modal fade" id="nfletterModal" tabindex="-1" aria-labelledby="nfletterTitle" aria-hidden="true"
      wire:ignore.self
      x-data
-     x-on:nfdocuments-show.window="bootstrap.Modal.getOrCreateInstance($el).show()"
-     x-on:nfdocuments-hide.window="bootstrap.Modal.getOrCreateInstance($el).hide()">
+     x-on:nfletter-show.window="bootstrap.Modal.getOrCreateInstance($el).show()"
+     x-on:nfletter-hide.window="bootstrap.Modal.getOrCreateInstance($el).hide()">
   <div class="modal-dialog modal-fullscreen-xl-down" style="max-width: min(96vw, 1500px)">
     <div class="modal-content">
 @endif
-  @include('nfdocuments::layouts.parts.assets')
+  @include('nfletter::layouts.parts.assets')
   @php $tpl = $this->chosen; @endphp
 
       <div class="modal-header py-2">
         @if ($tpl)
           <button type="button" class="btn btn-sm btn-link px-1 me-1" wire:click="back" title="Andere Vorlage"><i class="bi bi-arrow-left"></i></button>
-          <h5 class="modal-title me-3" id="nfdocumentsTitle">{{ $tpl->name }}</h5>
+          <h5 class="modal-title me-3" id="nfletterTitle">{{ $tpl->name }}</h5>
           <input type="text" class="form-control form-control-sm" style="max-width: 24rem" wire:model.blur="title" title="Titel bzw. Dateiname">
         @else
-          <h5 class="modal-title" id="nfdocumentsTitle"><i class="bi bi-file-earmark-plus"></i> Dokument erstellen</h5>
+          <h5 class="modal-title" id="nfletterTitle"><i class="bi bi-file-earmark-plus"></i> Brief erstellen</h5>
         @endif
         @if ($page)
           <button type="button" class="btn-close ms-auto" aria-label="Schließen" onclick="window.close()"></button>
@@ -61,27 +61,27 @@
             <div class="text-body-secondary">Keine passende Vorlage.</div>
           @endforelse
 
-        @elseif ($this->document)
+        @elseif ($this->letter)
           {{-- ======================================== Erzeugt --}}
-          @php $doc = $this->document; @endphp
+          @php $letter = $this->letter; @endphp
           <div class="text-center py-4 mx-auto" style="max-width: 34rem">
             <i class="bi bi-check-circle text-success display-5"></i>
-            <h5 class="mt-2">{{ $doc->title }}</h5>
+            <h5 class="mt-2">{{ $letter->title }}</h5>
             <p class="small text-body-secondary">
-              @if ($doc->version > 1) Fassung {{ $doc->version }} · @endif
-              {{ number_format($doc->size / 1024, 0, ',', '.') }} KB · SHA-256 <span class="nfd-code" title="{{ $doc->sha256 }}">{{ substr($doc->sha256, 0, 12) }}…</span>
+              @if ($letter->version > 1) Fassung {{ $letter->version }} · @endif
+              {{ number_format($letter->size / 1024, 0, ',', '.') }} KB · SHA-256 <span class="nfd-code" title="{{ $letter->sha256 }}">{{ substr($letter->sha256, 0, 12) }}…</span>
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
-              <a href="{{ route('nfdocuments.document', $doc) }}" target="_blank" class="btn btn-primary"><i class="bi bi-file-earmark-pdf"></i> PDF öffnen</a>
-              <a href="{{ route('nfdocuments.document', [$doc, 'pdf', 'download' => 1]) }}" class="btn btn-outline-secondary"><i class="bi bi-download"></i> Herunterladen</a>
-              @if ($doc->docx_path)
-                <a href="{{ route('nfdocuments.document', [$doc, 'docx']) }}" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-word"></i> Word-Datei</a>
+              <a href="{{ route('nfletter.letter', $letter) }}" target="_blank" class="btn btn-primary"><i class="bi bi-file-earmark-pdf"></i> PDF öffnen</a>
+              <a href="{{ route('nfletter.letter', [$letter, 'pdf', 'download' => 1]) }}" class="btn btn-outline-secondary"><i class="bi bi-download"></i> Herunterladen</a>
+              @if ($letter->docx_path)
+                <a href="{{ route('nfletter.letter', [$letter, 'docx']) }}" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-word"></i> Word-Datei</a>
               @endif
               @if ($this->mailerAvailable())
                 <button type="button" class="btn btn-outline-secondary" wire:click="sendByMail"><i class="bi bi-envelope"></i> Per E-Mail senden</button>
               @endif
             </div>
-            <button type="button" class="btn btn-link btn-sm mt-3" wire:click="$set('documentId', null)">Weiter bearbeiten (neue Fassung)</button>
+            <button type="button" class="btn btn-link btn-sm mt-3" wire:click="$set('letterId', null)">Weiter bearbeiten (neue Fassung)</button>
           </div>
 
         @else
@@ -90,7 +90,7 @@
             <div class="{{ $tpl->engine === 'html' ? 'col-lg-5' : 'col-lg-7' }}" style="max-height: 78vh; overflow: auto">
               @php $group = null; @endphp
               @foreach ($tpl->allFields() as $f)
-                @php $key = $f['key']; $id = 'nfd-'.md5($key); $wk = \Nfgarching\Documents\Livewire\DocumentComposer::wireKey($key); @endphp
+                @php $key = $f['key']; $id = 'nfd-'.md5($key); $wk = \Nfgarching\Lettergenerator\Livewire\LetterComposer::wireKey($key); @endphp
                 @if (($f['group'] ?? null) !== $group)
                   @php $group = $f['group'] ?? null; @endphp
                   <div class="small text-uppercase text-body-secondary fw-semibold mt-2 mb-1">{{ $group }}</div>
@@ -125,7 +125,7 @@
                       @case('select')
                         <select id="{{ $id }}" class="form-select form-select-sm {{ $invalid }}" wire:model.live="input.{{ $wk }}">
                           <option value="">–</option>
-                          @foreach (\Nfgarching\Documents\Rendering\ValueFormatter::options($f) as $v => $l)
+                          @foreach (\Nfgarching\Lettergenerator\Rendering\ValueFormatter::options($f) as $v => $l)
                             <option value="{{ $v }}">{{ $l }}</option>
                           @endforeach
                         </select>
@@ -146,7 +146,7 @@
                 <div class="small text-body-secondary mt-3">Bereits erzeugt:</div>
                 <ul class="list-unstyled small mb-0">
                   @foreach ($this->history as $h)
-                    <li><a href="{{ route('nfdocuments.document', $h) }}" target="_blank">{{ $h->title }}</a> · Fassung {{ $h->version }} · {{ $h->created_at->format('d.m.Y H:i') }}</li>
+                    <li><a href="{{ route('nfletter.letter', $h) }}" target="_blank">{{ $h->title }}</a> · Fassung {{ $h->version }} · {{ $h->created_at->format('d.m.Y H:i') }}</li>
                   @endforeach
                 </ul>
               @endif
@@ -154,7 +154,7 @@
 
             <div class="{{ $tpl->engine === 'html' ? 'col-lg-7' : 'col-lg-5' }}">
               @if ($tpl->engine === 'html')
-                @include('nfdocuments::layouts.parts.preview', ['html' => $this->previewHtml, 'height' => '74vh'])
+                @include('nfletter::layouts.parts.preview', ['html' => $this->previewHtml, 'height' => '74vh'])
               @else
                 <div class="alert alert-light border small">
                   <i class="bi bi-file-earmark-word"></i> Word-Vorlage: Vorschau über <strong>PDF-Vorschau</strong>.
@@ -166,7 +166,7 @@
         @endif
       </div>
 
-      @if ($tpl && ! $this->document)
+      @if ($tpl && ! $this->letter)
         <div class="modal-footer py-2">
           <button type="button" class="btn btn-outline-secondary" wire:click="pdfPreview" wire:loading.attr="disabled" wire:target="pdfPreview">
             <span wire:loading wire:target="pdfPreview" class="spinner-border spinner-border-sm"></span>

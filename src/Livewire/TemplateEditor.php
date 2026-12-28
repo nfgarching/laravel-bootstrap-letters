@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Documents\Livewire;
+namespace Nfgarching\Lettergenerator\Livewire;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -8,13 +8,13 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Nfgarching\Documents\DocumentManager;
-use Nfgarching\Documents\Http\Controllers\FileController;
-use Nfgarching\Documents\Livewire\Concerns\EditsFields;
-use Nfgarching\Documents\Models\DocumentLayout;
-use Nfgarching\Documents\Models\DocumentTemplate;
-use Nfgarching\Documents\Rendering\DocxRenderer;
-use Nfgarching\Documents\Rendering\Placeholders;
+use Nfgarching\Lettergenerator\LetterManager;
+use Nfgarching\Lettergenerator\Http\Controllers\FileController;
+use Nfgarching\Lettergenerator\Livewire\Concerns\EditsFields;
+use Nfgarching\Lettergenerator\Models\LetterLayout;
+use Nfgarching\Lettergenerator\Models\LetterTemplate;
+use Nfgarching\Lettergenerator\Rendering\DocxRenderer;
+use Nfgarching\Lettergenerator\Rendering\Placeholders;
 use Throwable;
 
 /**
@@ -48,7 +48,7 @@ class TemplateEditor extends Component
     public ?string $notice = null;
     public ?string $saved = null;
 
-    public function mount(?DocumentTemplate $template = null): void
+    public function mount(?LetterTemplate $template = null): void
     {
         $this->authorizeManage();
 
@@ -62,7 +62,7 @@ class TemplateEditor extends Component
 
             if ($this->engine === 'docx' && $this->docx_path) {
                 try {
-                    $this->docxKeys = app(DocumentManager::class)->docxPlaceholders($template);
+                    $this->docxKeys = app(LetterManager::class)->docxPlaceholders($template);
                 } catch (Throwable $e) {
                     $this->notice = $e->getMessage();
                 }
@@ -87,7 +87,7 @@ class TemplateEditor extends Component
     public function updatedDocx(): void
     {
         $this->notice = null;
-        $this->validate(['docx' => ['file', 'mimes:docx', 'max:'.(int) config('nfdocuments.uploads.max_kb', 10240)]]);
+        $this->validate(['docx' => ['file', 'mimes:docx', 'max:'.(int) config('nfletter.uploads.max_kb', 10240)]]);
 
         try {
             $this->docxKeys = app(DocxRenderer::class)->placeholders($this->docx->getRealPath());
@@ -125,9 +125,9 @@ class TemplateEditor extends Component
         }
     }
 
-    protected function draft(): DocumentTemplate
+    protected function draft(): LetterTemplate
     {
-        $t = new DocumentTemplate([
+        $t = new LetterTemplate([
             'name'      => $this->name,
             'category'  => $this->category,
             'engine'    => $this->engine,
@@ -148,30 +148,30 @@ class TemplateEditor extends Component
             return null;
         }
 
-        $docs = app(DocumentManager::class);
+        $letters = app(LetterManager::class);
         $t = $this->draft();
         $fields = $t->allFields();
-        $values = $docs->data()->values($fields, $docs->data()->sample($fields), []);
+        $values = $letters->data()->values($fields, $letters->data()->sample($fields), []);
 
-        return $docs->renderHtml($t->resolvedLayout(), $this->body, $values, preview: true, title: $this->name);
+        return $letters->renderHtml($t->resolvedLayout(), $this->body, $values, preview: true, title: $this->name);
     }
 
     public function pdfTest(): void
     {
         $this->notice = null;
-        $docs = app(DocumentManager::class);
+        $letters = app(LetterManager::class);
         $t = $this->draft();
 
         try {
             if ($this->engine === 'docx' && $this->docx) {
                 // noch nicht gespeicherte Word-Datei direkt verwenden
                 $fields = $t->allFields();
-                $values = $docs->data()->values($fields, $docs->data()->sample($fields), []);
+                $values = $letters->data()->values($fields, $letters->data()->sample($fields), []);
                 $filled = app(DocxRenderer::class)->fill($this->docx->getRealPath(), $values, highlight: true);
-                $pdf = $docs->gotenberg()->docx($filled);
+                $pdf = $letters->gotenberg()->docx($filled);
                 @unlink($filled);
             } else {
-                $pdf = $docs->pdf($t, [], $docs->data()->sample($t->allFields()), draft: true);
+                $pdf = $letters->pdf($t, [], $letters->data()->sample($t->allFields()), draft: true);
             }
 
             $this->js('window.open('.json_encode(FileController::storePreview($pdf)).', "_blank")');
@@ -187,7 +187,7 @@ class TemplateEditor extends Component
 
         $this->validate([
             'name'      => ['required', 'string', 'max:150'],
-            'category'  => ['required', 'in:'.implode(',', array_keys((array) config('nfdocuments.categories')))],
+            'category'  => ['required', 'in:'.implode(',', array_keys((array) config('nfletter.categories')))],
             'engine'    => ['required', 'in:html,docx'],
             'layout_id' => ['nullable', 'integer'],
         ] + $this->fieldRules(), $this->fieldMessages());
@@ -198,8 +198,8 @@ class TemplateEditor extends Component
             return;
         }
 
-        $t = $this->templateId ? DocumentTemplate::findOrFail($this->templateId) : new DocumentTemplate;
-        $diskName = config('nfdocuments.storage.disk', 'local');
+        $t = $this->templateId ? LetterTemplate::findOrFail($this->templateId) : new LetterTemplate;
+        $diskName = config('nfletter.storage.disk', 'local');
 
         if ($this->docx) {
             if ($t->docx_path) {
@@ -207,7 +207,7 @@ class TemplateEditor extends Component
             }
 
             $this->docx_path = $this->docx->storeAs(
-                trim(config('nfdocuments.storage.directory', 'nfdocuments'), '/').'/templates',
+                trim(config('nfletter.storage.directory', 'nfletter'), '/').'/templates',
                 Str::slug($this->name).'-'.Str::lower(Str::random(6)).'.docx',
                 ['disk' => $diskName],
             );
@@ -216,7 +216,7 @@ class TemplateEditor extends Component
 
         $t->fill([
             'name'        => $this->name,
-            'slug'        => $t->slug ?: $this->uniqueSlug(DocumentTemplate::class, $this->name, $this->templateId),
+            'slug'        => $t->slug ?: $this->uniqueSlug(LetterTemplate::class, $this->name, $this->templateId),
             'category'    => $this->category,
             'engine'      => $this->engine,
             'layout_id'   => $this->layout_id ?: null,
@@ -231,13 +231,13 @@ class TemplateEditor extends Component
         $this->saved = 'Gespeichert um '.now()->format('H:i:s');
 
         if (! $this->templateId) {
-            $this->redirectRoute('nfdocuments.templates.edit', $t->id, navigate: true);
+            $this->redirectRoute('nfletter.templates.edit', $t->id, navigate: true);
         }
     }
 
     public function placeholders(): array
     {
-        $out = app(DocumentManager::class)->data()->placeholders();
+        $out = app(LetterManager::class)->data()->placeholders();
 
         foreach ($this->draft()->allFields() as $f) {
             $out[$f['key']] = 'Feld: '.($f['label'] ?? $f['key']);
@@ -248,11 +248,11 @@ class TemplateEditor extends Component
 
     public function render()
     {
-        return view('nfdocuments::livewire.template-editor', [
-            'layouts'      => DocumentLayout::query()->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'form', 'is_default']),
-            'categories'   => (array) config('nfdocuments.categories'),
-            'types'        => DocumentTemplate::FIELD_TYPES,
+        return view('nfletter::livewire.template-editor', [
+            'layouts'      => LetterLayout::query()->orderByDesc('is_default')->orderBy('name')->get(['id', 'name', 'form', 'is_default']),
+            'categories'   => (array) config('nfletter.categories'),
+            'types'        => LetterTemplate::FIELD_TYPES,
             'placeholders' => $this->placeholders(),
-        ])->layout(config('nfdocuments.layout', 'layout::popup'));
+        ])->layout(config('nfletter.layout', 'layout::popup'));
     }
 }

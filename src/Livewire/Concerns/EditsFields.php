@@ -1,10 +1,10 @@
 <?php
 
-namespace Nfgarching\Documents\Livewire\Concerns;
+namespace Nfgarching\Lettergenerator\Livewire\Concerns;
 
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
-use Nfgarching\Documents\Rendering\Placeholders;
+use Nfgarching\Lettergenerator\Rendering\Placeholders;
 
 /** Eingabefelder (Name, Typ, Vorgabe …) in Layout- und Vorlagen-Editor */
 trait EditsFields
@@ -77,7 +77,7 @@ trait EditsFields
 
     protected function authorizeManage(): void
     {
-        if ($gate = config('nfdocuments.gate')) {
+        if ($gate = config('nfletter.gate')) {
             Gate::authorize($gate);
         }
     }

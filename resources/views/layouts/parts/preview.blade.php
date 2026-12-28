@@ -1,5 +1,5 @@
 {{-- Live-Vorschau (paged.js im abgeschotteten iframe). Erwartet $html, optional $height --}}
-<div class="nfd-preview" style="height: {{ $height ?? '78vh' }}" x-data="nfdocPreview()">
+<div class="nfd-preview" style="height: {{ $height ?? '78vh' }}" x-data="nfletterPreview()">
   @if ($html)
     <iframe x-ref="frame" sandbox="allow-scripts" srcdoc="{{ $html }}" title="Vorschau"></iframe>
     <span class="nfd-pages badge text-bg-dark opacity-75" x-show="pages" x-cloak>

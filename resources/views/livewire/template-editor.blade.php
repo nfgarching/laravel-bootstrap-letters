@@ -1,9 +1,9 @@
 <div class="container-fluid py-3">
-  @include('nfdocuments::layouts.parts.assets')
+  @include('nfletter::layouts.parts.assets')
 
   {{-- Kopfzeile --}}
   <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <a href="{{ route('nfdocuments.index') }}" class="btn btn-sm btn-link px-0" wire:navigate><i class="bi bi-arrow-left"></i></a>
+    <a href="{{ route('nfletter.index') }}" class="btn btn-sm btn-link px-0" wire:navigate><i class="bi bi-arrow-left"></i></a>
     <input type="text" class="form-control fw-semibold @error('name') is-invalid @enderror" style="max-width: 24rem" wire:model.blur="name" placeholder="Name der Vorlage">
     <select class="form-select" style="max-width: 12rem" wire:model="category">
       @foreach ($categories as $k => $l) <option value="{{ $k }}">{{ $l }}</option> @endforeach
@@ -67,7 +67,7 @@
         <div x-show="tab === 'text'">
           <div class="row g-2">
             <div class="col-lg-8">
-              <div wire:ignore x-data="nfdocEditor('body', { height: 560 })"><textarea x-ref="area"></textarea></div>
+              <div wire:ignore x-data="nfletterEditor('body', { height: 560 })"><textarea x-ref="area"></textarea></div>
               <div class="form-text">
                 Überschriften „Titel“ und „Überschrift (§)“ im Absatz-Menü; Quelltext über <i class="bi bi-code-slash"></i>.
                 Seitenumbruch: <code>&lt;div class="nf-pagebreak"&gt;&lt;/div&gt;</code>,
@@ -76,7 +76,7 @@
             </div>
             <div class="col-lg-4">
               <div class="small fw-semibold mb-1">Platzhalter</div>
-              @include('nfdocuments::layouts.parts.placeholders')
+              @include('nfletter::layouts.parts.placeholders')
             </div>
           </div>
         </div>
@@ -90,7 +90,7 @@
               @error('docx') <div class="invalid-feedback">{{ $message }}</div> @enderror
               <div wire:loading wire:target="docx" class="small text-body-secondary mt-1"><span class="spinner-border spinner-border-sm"></span> wird gelesen …</div>
               @if ($docx_path)
-                <a href="{{ route('nfdocuments.templates.docx', $templateId) }}" class="btn btn-sm btn-outline-secondary mt-2">
+                <a href="{{ route('nfletter.templates.docx', $templateId) }}" class="btn btn-sm btn-outline-secondary mt-2">
                   <i class="bi bi-download"></i> Aktuelle Vorlage herunterladen und in Word bearbeiten
                 </a>
               @endif
@@ -116,7 +116,7 @@
                 <div class="small text-body-secondary">Noch keine Datei bzw. keine Platzhalter gefunden.</div>
               @endforelse
               <div class="small fw-semibold mt-3 mb-1">Verfügbar</div>
-              @include('nfdocuments::layouts.parts.placeholders')
+              @include('nfletter::layouts.parts.placeholders')
             </div>
           </div>
         </div>
@@ -129,7 +129,7 @@
           @if ($engine === 'html') Felder des Briefbogens (z. B. Anschrift, Datum) kommen automatisch dazu. @endif
           Ein Feld mit dem Schlüssel einer Datenquelle (z. B. <code>mandant.name</code>) wird mit deren Wert vorbelegt und bleibt änderbar.
         </p>
-        @include('nfdocuments::layouts.parts.fields')
+        @include('nfletter::layouts.parts.fields')
       </div>
 
       {{-- Beschreibung --}}
@@ -143,7 +143,7 @@
 
     <div class="{{ $engine === 'html' ? 'col-xl-6' : 'col-xl-4' }}">
       @if ($engine === 'html')
-        @include('nfdocuments::layouts.parts.preview', ['html' => $this->previewHtml])
+        @include('nfletter::layouts.parts.preview', ['html' => $this->previewHtml])
         <div class="form-text">Vorschau mit Beispielwerten; gelb markiert sind Platzhalter ohne Wert.</div>
       @else
         <div class="alert alert-light border small">
