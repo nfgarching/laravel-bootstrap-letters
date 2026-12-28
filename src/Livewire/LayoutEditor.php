@@ -56,11 +56,9 @@ class LayoutEditor extends Component
 
         if ($layout?->exists) {
             $this->layoutId = $layout->id;
-            $this->fill($layout->only([
-                'name', 'form', 'header_html', 'sender_line', 'info_html', 'follow_header_html', 'footer_html', 'css', 'logo_path', 'is_default',
-            ]));
+            $this->fill($layout->only(['name', 'form', 'logo_path', 'is_default']));
             foreach (['header_html', 'sender_line', 'info_html', 'follow_header_html', 'footer_html', 'css'] as $k) {
-                $this->{$k} = (string) $this->{$k};
+                $this->{$k} = (string) $layout->{$k};   // in der Datenbank ggf. null
             }
             $this->page = $layout->settings();
             $this->fields = (array) $layout->fields;
