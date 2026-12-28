@@ -1,24 +1,24 @@
 <?php
 
-namespace Nfgarching\Lettergenerator;
+namespace Nfgarching\Letters;
 
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Nfgarching\Core\Modals\ModalRegistry;
 use Nfgarching\Core\Navigation\NavbarNavigation;
 use Nfgarching\Core\Navigation\SidebarNavigation;
-use Nfgarching\Lettergenerator\Console\CheckCommand;
-use Nfgarching\Lettergenerator\Console\InstallCommand;
-use Nfgarching\Lettergenerator\Livewire\LetterComposer;
-use Nfgarching\Lettergenerator\Livewire\LayoutEditor;
-use Nfgarching\Lettergenerator\Livewire\Library;
-use Nfgarching\Lettergenerator\Livewire\TemplateEditor;
-use Nfgarching\Lettergenerator\Pdf\Gotenberg;
-use Nfgarching\Lettergenerator\Rendering\DataResolver;
-use Nfgarching\Lettergenerator\Rendering\DocxRenderer;
-use Nfgarching\Lettergenerator\Rendering\HtmlRenderer;
+use Nfgarching\Letters\Console\CheckCommand;
+use Nfgarching\Letters\Console\InstallCommand;
+use Nfgarching\Letters\Livewire\LetterComposer;
+use Nfgarching\Letters\Livewire\LayoutEditor;
+use Nfgarching\Letters\Livewire\Library;
+use Nfgarching\Letters\Livewire\TemplateEditor;
+use Nfgarching\Letters\Pdf\Gotenberg;
+use Nfgarching\Letters\Rendering\DataResolver;
+use Nfgarching\Letters\Rendering\DocxRenderer;
+use Nfgarching\Letters\Rendering\HtmlRenderer;
 
-class LettergeneratorServiceProvider extends ServiceProvider
+class LettersServiceProvider extends ServiceProvider
 {
     public function register(): void
     {

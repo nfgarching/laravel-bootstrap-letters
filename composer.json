@@ -1,5 +1,5 @@
 {
-    "name": "nfgarching/lettergenerator",
+    "name": "nfgarching/letters",
     "description": "Briefe als PDF aus bearbeitbaren Vorlagen (Briefbogen nach DIN 5008, Vereinbarungen, Verträge) mit Gotenberg, Livewire 4 und Bootstrap 5.3",
     "type": "library",
     "license": "proprietary",
@@ -14,13 +14,13 @@
     },
     "autoload": {
         "psr-4": {
-            "Nfgarching\\Lettergenerator\\": "src/"
+            "Nfgarching\\Letters\\": "src/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Nfgarching\\Lettergenerator\\LettergeneratorServiceProvider"
+                "Nfgarching\\Letters\\LettersServiceProvider"
             ]
         }
     }

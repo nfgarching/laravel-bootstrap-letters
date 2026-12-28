@@ -1,14 +1,14 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Http\Controllers;
+namespace Nfgarching\Letters\Http\Controllers;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Nfgarching\Lettergenerator\Models\Letter;
-use Nfgarching\Lettergenerator\Models\LetterTemplate;
-use Nfgarching\Lettergenerator\Pdf\Gotenberg;
+use Nfgarching\Letters\Models\Letter;
+use Nfgarching\Letters\Models\LetterTemplate;
+use Nfgarching\Letters\Pdf\Gotenberg;
 use Symfony\Component\HttpFoundation\Response;
 
 class FileController

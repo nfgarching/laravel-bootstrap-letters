@@ -1,10 +1,10 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Livewire\Concerns;
+namespace Nfgarching\Letters\Livewire\Concerns;
 
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
-use Nfgarching\Lettergenerator\Rendering\Placeholders;
+use Nfgarching\Letters\Rendering\Placeholders;
 
 /** Eingabefelder (Name, Typ, Vorgabe …) in Layout- und Vorlagen-Editor */
 trait EditsFields

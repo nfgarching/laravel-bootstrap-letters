@@ -1,4 +1,4 @@
-{{-- Über die ModalRegistry in jedes Layout eingebunden (LettergeneratorServiceProvider).
+{{-- Über die ModalRegistry in jedes Layout eingebunden (LettersServiceProvider).
      Nicht auf der eigenständigen Seite nfletter.compose: dort ist die Seite selbst der Dialog. --}}
 @auth
     @unless (request()->routeIs('nfletter.compose'))

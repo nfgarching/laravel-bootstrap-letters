@@ -1,8 +1,8 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Data;
+namespace Nfgarching\Letters\Data;
 
-use Nfgarching\Lettergenerator\Contracts\DataProvider;
+use Nfgarching\Letters\Contracts\DataProvider;
 
 /** Stammdaten aus config('nfletter.kanzlei') als ${kanzlei.*} */
 class KanzleiProvider implements DataProvider

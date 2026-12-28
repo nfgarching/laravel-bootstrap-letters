@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Rendering;
+namespace Nfgarching\Letters\Rendering;
 
 /**
  * Platzhalter und Abschnitte – gleiche Schreibweise in HTML- und Word-Vorlagen:

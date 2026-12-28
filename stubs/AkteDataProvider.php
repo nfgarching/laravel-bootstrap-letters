@@ -3,7 +3,7 @@
 namespace App\Letters;
 
 use Illuminate\Support\Facades\Gate;
-use Nfgarching\Lettergenerator\Contracts\DataProvider;
+use Nfgarching\Letters\Contracts\DataProvider;
 
 /**
  * BEISPIEL – an die eigenen Models anpassen.

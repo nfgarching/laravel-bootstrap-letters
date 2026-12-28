@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Rendering;
+namespace Nfgarching\Letters\Rendering;
 
 use Illuminate\Support\Carbon;
 use Throwable;

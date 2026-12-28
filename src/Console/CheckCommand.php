@@ -1,10 +1,10 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Console;
+namespace Nfgarching\Letters\Console;
 
 use Illuminate\Console\Command;
-use Nfgarching\Lettergenerator\LetterManager;
-use Nfgarching\Lettergenerator\Models\LetterLayout;
+use Nfgarching\Letters\LetterManager;
+use Nfgarching\Letters\Models\LetterLayout;
 use Throwable;
 
 /** Prüft die Verbindung zu Gotenberg und erzeugt optional eine Probeseite */

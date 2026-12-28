@@ -1,7 +1,7 @@
 <?php
 
-use Nfgarching\Lettergenerator\Data\GeneralProvider;
-use Nfgarching\Lettergenerator\Data\KanzleiProvider;
+use Nfgarching\Letters\Data\GeneralProvider;
+use Nfgarching\Letters\Data\KanzleiProvider;
 
 return [
 
@@ -32,7 +32,7 @@ return [
     |--------------------------------------------------------------------------
     | Datenquellen für Platzhalter
     |--------------------------------------------------------------------------
-    | Jede Klasse implementiert Nfgarching\Lettergenerator\Contracts\DataProvider.
+    | Jede Klasse implementiert Nfgarching\Letters\Contracts\DataProvider.
     | Sie liefern Werte wie ${kanzlei.name}, ${heute} oder – mit eigener Quelle –
     | ${akte.az}, ${mandant.name}, ${empfaenger.anschrift}.
     | Spätere Quellen überschreiben frühere bei gleichem Schlüssel.

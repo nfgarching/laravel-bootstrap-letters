@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Livewire;
+namespace Nfgarching\Letters\Livewire;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -8,12 +8,12 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Nfgarching\Lettergenerator\LetterManager;
-use Nfgarching\Lettergenerator\Http\Controllers\FileController;
-use Nfgarching\Lettergenerator\Livewire\Concerns\EditsFields;
-use Nfgarching\Lettergenerator\Models\LetterLayout;
-use Nfgarching\Lettergenerator\Rendering\Values;
-use Nfgarching\Lettergenerator\Support\Starter;
+use Nfgarching\Letters\LetterManager;
+use Nfgarching\Letters\Http\Controllers\FileController;
+use Nfgarching\Letters\Livewire\Concerns\EditsFields;
+use Nfgarching\Letters\Models\LetterLayout;
+use Nfgarching\Letters\Rendering\Values;
+use Nfgarching\Letters\Support\Starter;
 use Throwable;
 
 /**
@@ -241,7 +241,7 @@ class LayoutEditor extends Component
         return view('nfletter::livewire.layout-editor', [
             'forms'        => LetterLayout::FORMS,
             'fonts'        => array_keys((array) config('nfletter.fonts', [])),
-            'types'        => \Nfgarching\Lettergenerator\Models\LetterTemplate::FIELD_TYPES,
+            'types'        => \Nfgarching\Letters\Models\LetterTemplate::FIELD_TYPES,
             'placeholders' => $this->placeholders(),
         ])->layout(config('nfletter.layout', 'layout::popup'));
     }

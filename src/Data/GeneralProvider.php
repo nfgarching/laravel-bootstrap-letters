@@ -1,9 +1,9 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Data;
+namespace Nfgarching\Letters\Data;
 
 use Illuminate\Support\Carbon;
-use Nfgarching\Lettergenerator\Contracts\DataProvider;
+use Nfgarching\Letters\Contracts\DataProvider;
 
 /** Datum und angemeldeter Bearbeiter */
 class GeneralProvider implements DataProvider

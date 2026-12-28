@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Livewire;
+namespace Nfgarching\Letters\Livewire;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -8,13 +8,13 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Nfgarching\Lettergenerator\LetterManager;
-use Nfgarching\Lettergenerator\Http\Controllers\FileController;
-use Nfgarching\Lettergenerator\Livewire\Concerns\EditsFields;
-use Nfgarching\Lettergenerator\Models\LetterLayout;
-use Nfgarching\Lettergenerator\Models\LetterTemplate;
-use Nfgarching\Lettergenerator\Rendering\DocxRenderer;
-use Nfgarching\Lettergenerator\Rendering\Placeholders;
+use Nfgarching\Letters\LetterManager;
+use Nfgarching\Letters\Http\Controllers\FileController;
+use Nfgarching\Letters\Livewire\Concerns\EditsFields;
+use Nfgarching\Letters\Models\LetterLayout;
+use Nfgarching\Letters\Models\LetterTemplate;
+use Nfgarching\Letters\Rendering\DocxRenderer;
+use Nfgarching\Letters\Rendering\Placeholders;
 use Throwable;
 
 /**

@@ -59,7 +59,7 @@
           <div class="flex-grow-1">
             <a href="{{ route('nfletter.layouts.edit', $l) }}" class="fw-semibold text-decoration-none" wire:navigate>{{ $l->name }}</a>
             @if ($l->is_default) <span class="badge text-bg-primary ms-1">Standard</span> @endif
-            <div class="small text-body-secondary">{{ \Nfgarching\Lettergenerator\Models\LetterLayout::FORMS[$l->form] ?? $l->form }} · {{ $l->templates_count }} Vorlage(n)</div>
+            <div class="small text-body-secondary">{{ \Nfgarching\Letters\Models\LetterLayout::FORMS[$l->form] ?? $l->form }} · {{ $l->templates_count }} Vorlage(n)</div>
           </div>
           <div class="btn-group btn-group-sm">
             <a href="{{ route('nfletter.layouts.edit', $l) }}" class="btn btn-outline-secondary" title="Bearbeiten" wire:navigate><i class="bi bi-pencil"></i></a>

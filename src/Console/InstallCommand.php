@@ -1,12 +1,12 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Console;
+namespace Nfgarching\Letters\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
-use Nfgarching\Lettergenerator\Models\LetterLayout;
-use Nfgarching\Lettergenerator\Models\LetterTemplate;
-use Nfgarching\Lettergenerator\Support\Starter;
+use Nfgarching\Letters\Models\LetterLayout;
+use Nfgarching\Letters\Models\LetterTemplate;
+use Nfgarching\Letters\Support\Starter;
 
 /** Legt Briefbogen, Vertragslayout und Beispielvorlagen an (vorhandene bleiben unverändert) */
 class InstallCommand extends Command

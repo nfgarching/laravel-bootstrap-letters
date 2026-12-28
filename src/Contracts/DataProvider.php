@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Contracts;
+namespace Nfgarching\Letters\Contracts;
 
 /**
  * Liefert Werte für Platzhalter, z. B. aus der Akte.

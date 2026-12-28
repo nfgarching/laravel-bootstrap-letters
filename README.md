@@ -1,4 +1,4 @@
-# nfgarching/lettergenerator
+# nfgarching/letters
 
 Briefe als PDF aus bearbeitbaren Vorlagen – Briefbogen nach DIN 5008, Vereinbarungen, Verträge
 (Livewire 4, Bootstrap 5.3, PDF über [Gotenberg](https://gotenberg.dev)).
@@ -22,15 +22,15 @@ Briefe als PDF aus bearbeitbaren Vorlagen – Briefbogen nach DIN 5008, Vereinba
 
 ```json
 "repositories": [
-    { "type": "path", "url": "packages/nfgarching/lettergenerator" }
+    { "type": "path", "url": "packages/nfgarching/letters" }
 ],
 "require": {
-    "nfgarching/lettergenerator": "*"
+    "nfgarching/letters": "*"
 }
 ```
 
 ```bash
-composer update nfgarching/lettergenerator
+composer update nfgarching/letters
 php artisan vendor:publish --tag=nfletter-config
 php artisan migrate
 php artisan nfletter:install        # Briefbogen, Vertragslayout, drei Beispielvorlagen
@@ -113,8 +113,8 @@ Als eigene Seite (Popup/Tab): `route('nfletter.compose', ['akte' => 123, 'templa
 ### Ohne Oberfläche
 
 ```php
-use Nfgarching\Lettergenerator\LetterManager;
-use Nfgarching\Lettergenerator\Models\LetterTemplate;
+use Nfgarching\Letters\LetterManager;
+use Nfgarching\Letters\Models\LetterTemplate;
 
 $letters = app(LetterManager::class);
 $tpl  = LetterTemplate::firstWhere('slug', 'ratenzahlungsvereinbarung');
@@ -190,7 +190,7 @@ An die eigenen Models anpassen (gleiches Schema wie die Adressquelle des Mailers
 ],
 ```
 
-Eine Quelle implementiert `Nfgarching\Lettergenerator\Contracts\DataProvider`:
+Eine Quelle implementiert `Nfgarching\Letters\Contracts\DataProvider`:
 
 - `placeholders()` – `['mandant.name' => 'Name des Mandanten', …]` für das Einfügen-Menü
 - `values(array $context)` – Werte, verschachtelt oder mit Punkten

@@ -1,18 +1,18 @@
 <?php
 
-namespace Nfgarching\Lettergenerator;
+namespace Nfgarching\Letters;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Nfgarching\Lettergenerator\Models\Letter;
-use Nfgarching\Lettergenerator\Models\LetterLayout;
-use Nfgarching\Lettergenerator\Models\LetterTemplate;
-use Nfgarching\Lettergenerator\Pdf\Gotenberg;
-use Nfgarching\Lettergenerator\Rendering\DataResolver;
-use Nfgarching\Lettergenerator\Rendering\DocxRenderer;
-use Nfgarching\Lettergenerator\Rendering\HtmlRenderer;
-use Nfgarching\Lettergenerator\Rendering\Placeholders;
-use Nfgarching\Lettergenerator\Rendering\Values;
+use Nfgarching\Letters\Models\Letter;
+use Nfgarching\Letters\Models\LetterLayout;
+use Nfgarching\Letters\Models\LetterTemplate;
+use Nfgarching\Letters\Pdf\Gotenberg;
+use Nfgarching\Letters\Rendering\DataResolver;
+use Nfgarching\Letters\Rendering\DocxRenderer;
+use Nfgarching\Letters\Rendering\HtmlRenderer;
+use Nfgarching\Letters\Rendering\Placeholders;
+use Nfgarching\Letters\Rendering\Values;
 use RuntimeException;
 
 /**

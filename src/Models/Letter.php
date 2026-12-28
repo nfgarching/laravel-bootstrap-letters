@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Models;
+namespace Nfgarching\Letters\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;

@@ -1,4 +1,4 @@
-{{-- Abschnitt der Seitenleiste (SidebarNavigation, LettergeneratorServiceProvider):
+{{-- Abschnitt der Seitenleiste (SidebarNavigation, LettersServiceProvider):
      Verwaltung der Vorlagen und Brief erstellen (Modal nf-letter-composer) --}}
 
 @auth

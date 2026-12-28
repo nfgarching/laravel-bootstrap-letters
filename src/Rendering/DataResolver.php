@@ -1,9 +1,9 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Rendering;
+namespace Nfgarching\Letters\Rendering;
 
 use Illuminate\Contracts\Container\Container;
-use Nfgarching\Lettergenerator\Contracts\DataProvider;
+use Nfgarching\Letters\Contracts\DataProvider;
 use Throwable;
 
 /**

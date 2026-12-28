@@ -1,11 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Nfgarching\Lettergenerator\Http\Controllers\FileController;
-use Nfgarching\Lettergenerator\Livewire\LetterComposer;
-use Nfgarching\Lettergenerator\Livewire\LayoutEditor;
-use Nfgarching\Lettergenerator\Livewire\Library;
-use Nfgarching\Lettergenerator\Livewire\TemplateEditor;
+use Nfgarching\Letters\Http\Controllers\FileController;
+use Nfgarching\Letters\Livewire\LetterComposer;
+use Nfgarching\Letters\Livewire\LayoutEditor;
+use Nfgarching\Letters\Livewire\Library;
+use Nfgarching\Letters\Livewire\TemplateEditor;
 
 $prefix = config('nfletter.route_prefix', 'nfletter');
 

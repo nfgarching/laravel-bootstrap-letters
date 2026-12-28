@@ -1,8 +1,8 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Support;
+namespace Nfgarching\Letters\Support;
 
-use Nfgarching\Lettergenerator\Models\LetterLayout;
+use Nfgarching\Letters\Models\LetterLayout;
 
 /**
  * Startausstattung für php artisan nfletter:install

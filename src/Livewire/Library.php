@@ -1,16 +1,16 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Livewire;
+namespace Nfgarching\Letters\Livewire;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Nfgarching\Lettergenerator\Livewire\Concerns\EditsFields;
-use Nfgarching\Lettergenerator\Models\Letter;
-use Nfgarching\Lettergenerator\Models\LetterLayout;
-use Nfgarching\Lettergenerator\Models\LetterTemplate;
+use Nfgarching\Letters\Livewire\Concerns\EditsFields;
+use Nfgarching\Letters\Models\Letter;
+use Nfgarching\Letters\Models\LetterLayout;
+use Nfgarching\Letters\Models\LetterTemplate;
 
 /** Übersicht: Vorlagen, Briefbögen und zuletzt erzeugte Briefe */
 class Library extends Component

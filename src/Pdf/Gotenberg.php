@@ -1,6 +1,6 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Pdf;
+namespace Nfgarching\Letters\Pdf;
 
 use Gotenberg\Gotenberg as Api;
 use Gotenberg\Modules\ChromiumPdf;

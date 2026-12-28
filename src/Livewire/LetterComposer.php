@@ -1,15 +1,15 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Livewire;
+namespace Nfgarching\Letters\Livewire;
 
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Nfgarching\Lettergenerator\LetterManager;
-use Nfgarching\Lettergenerator\Http\Controllers\FileController;
-use Nfgarching\Lettergenerator\Models\Letter;
-use Nfgarching\Lettergenerator\Models\LetterTemplate;
+use Nfgarching\Letters\LetterManager;
+use Nfgarching\Letters\Http\Controllers\FileController;
+use Nfgarching\Letters\Models\Letter;
+use Nfgarching\Letters\Models\LetterTemplate;
 use Throwable;
 
 /**

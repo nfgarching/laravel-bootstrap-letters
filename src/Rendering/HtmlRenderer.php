@@ -1,8 +1,8 @@
 <?php
 
-namespace Nfgarching\Lettergenerator\Rendering;
+namespace Nfgarching\Letters\Rendering;
 
-use Nfgarching\Lettergenerator\Models\LetterLayout;
+use Nfgarching\Letters\Models\LetterLayout;
 
 /**
  * Baut aus Briefbogen + Vorlagentext + Werten eine vollständige HTML-Seite.

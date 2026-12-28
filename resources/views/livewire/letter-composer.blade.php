@@ -90,7 +90,7 @@
             <div class="{{ $tpl->engine === 'html' ? 'col-lg-5' : 'col-lg-7' }}" style="max-height: 78vh; overflow: auto">
               @php $group = null; @endphp
               @foreach ($tpl->allFields() as $f)
-                @php $key = $f['key']; $id = 'nfd-'.md5($key); $wk = \Nfgarching\Lettergenerator\Livewire\LetterComposer::wireKey($key); @endphp
+                @php $key = $f['key']; $id = 'nfd-'.md5($key); $wk = \Nfgarching\Letters\Livewire\LetterComposer::wireKey($key); @endphp
                 @if (($f['group'] ?? null) !== $group)
                   @php $group = $f['group'] ?? null; @endphp
                   <div class="small text-uppercase text-body-secondary fw-semibold mt-2 mb-1">{{ $group }}</div>
@@ -125,7 +125,7 @@
                       @case('select')
                         <select id="{{ $id }}" class="form-select form-select-sm {{ $invalid }}" wire:model.live="input.{{ $wk }}">
                           <option value="">–</option>
-                          @foreach (\Nfgarching\Lettergenerator\Rendering\ValueFormatter::options($f) as $v => $l)
+                          @foreach (\Nfgarching\Letters\Rendering\ValueFormatter::options($f) as $v => $l)
                             <option value="{{ $v }}">{{ $l }}</option>
                           @endforeach
                         </select>
