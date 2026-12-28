@@ -1,5 +1,5 @@
 {
-    "name": "nfgarching/documents",
+    "name": "nfgarching/lettergenerator",
     "description": "PDF-Dokumente aus bearbeitbaren Vorlagen (Briefbogen nach DIN 5008, Vereinbarungen, Verträge) mit Gotenberg, Livewire 4 und Bootstrap 5.3",
     "type": "library",
     "license": "proprietary",

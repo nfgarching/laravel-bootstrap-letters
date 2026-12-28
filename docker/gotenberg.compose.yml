@@ -1,4 +1,4 @@
-# Gotenberg-Dienst für nfgarching/documents
+# Gotenberg-Dienst für nfgarching/lettergenerator
 #
 # In die bestehende docker-compose.yml der Laravel-App übernehmen (gleiches Netzwerk wie die App)
 # oder auf dem QNAP in der Container Station als eigene Anwendung anlegen.

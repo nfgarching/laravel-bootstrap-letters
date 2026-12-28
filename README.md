@@ -1,4 +1,4 @@
-# nfgarching/documents
+# nfgarching/lettergenerator
 
 PDF-Dokumente aus bearbeitbaren Vorlagen – Briefbogen nach DIN 5008, Vereinbarungen, Verträge
 (Livewire 4, Bootstrap 5.3, PDF über [Gotenberg](https://gotenberg.dev)).
@@ -22,15 +22,15 @@ PDF-Dokumente aus bearbeitbaren Vorlagen – Briefbogen nach DIN 5008, Vereinbar
 
 ```json
 "repositories": [
-    { "type": "path", "url": "packages/nfgarching/documents" }
+    { "type": "path", "url": "packages/nfgarching/lettergenerator" }
 ],
 "require": {
-    "nfgarching/documents": "*"
+    "nfgarching/lettergenerator": "*"
 }
 ```
 
 ```bash
-composer update nfgarching/documents
+composer update nfgarching/lettergenerator
 php artisan vendor:publish --tag=nfdocuments-config
 php artisan migrate
 php artisan nfdocuments:install        # Briefbogen, Vertragslayout, drei Beispielvorlagen
